@@ -3,6 +3,16 @@ components:
   name: label_1
   properties: {text: Facility Maintenance Dashboard}
   type: Label
+- event_bindings: {}
+  layout_properties: {grid_position: 'BBJKMM,CUEARG'}
+  name: home_button
+  properties: {text: Home}
+  type: Button
+- event_bindings: {}
+  layout_properties: {grid_position: 'BBJKMM,OOXGYK'}
+  name: new_inspection_button
+  properties: {text: New Inspection}
+  type: Button
 - components:
   - layout_properties: {grid_position: 'UZWERU,NLMKID'}
     name: facility_filter
@@ -12,7 +22,8 @@ components:
     name: status_filter
     properties: {}
     type: DropDown
-  - layout_properties: {grid_position: 'UZWERU,PPJXBR'}
+  - event_bindings: {}
+    layout_properties: {grid_position: 'UZWERU,PPJXBR'}
     name: refresh_button
     properties: {icon: 'fa:refresh', text: Refresh}
     type: Button

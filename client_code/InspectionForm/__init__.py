@@ -1,5 +1,6 @@
 from ._anvil_designer import InspectionFormTemplate
 from anvil import *
+import anvil.users
 import anvil.server
 import anvil.tables as tables
 from anvil.tables import app_tables
@@ -151,3 +152,15 @@ class InspectionForm(InspectionFormTemplate):
 
     # Go back to start form
     open_form('StartInspectionForm')
+
+  @handle("back_button", "click")
+  def back_button_click(self, **event_args):
+    """Go back to start inspection"""
+    import navigation
+    navigation.go_to_start_inspection()
+  
+  @handle("home_button", "click")
+  def home_button_click(self, **event_args):
+    """Go to home"""
+    import navigation
+    navigation.go_to_home()

@@ -3,6 +3,16 @@ components:
   name: facility_label
   properties: {}
   type: Label
+- event_bindings: {}
+  layout_properties: {grid_position: 'YCKDEL,AAMONY'}
+  name: back_button
+  properties: {text: Back}
+  type: Button
+- event_bindings: {}
+  layout_properties: {grid_position: 'YCKDEL,ZWWWXX'}
+  name: home_button
+  properties: {text: Home}
+  type: Button
 - layout_properties: {grid_position: 'IOQNEM,MHEUSI'}
   name: inspection_type_label
   properties: {}

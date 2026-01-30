@@ -4,6 +4,16 @@ components:
     name: label_1
     properties: {text: Facility Maintenance Inspection}
     type: Label
+  - event_bindings: {}
+    layout_properties: {grid_position: 'PTUXRG,KWJNPV'}
+    name: home_button
+    properties: {text: Home}
+    type: Button
+  - event_bindings: {}
+    layout_properties: {grid_position: 'PTUXRG,NQWVBH'}
+    name: dashboard_button
+    properties: {text: Dashboard}
+    type: Button
   - layout_properties: {grid_position: 'PQEIEC,NSBJMO'}
     name: label_2
     properties: {text: Select Facility}

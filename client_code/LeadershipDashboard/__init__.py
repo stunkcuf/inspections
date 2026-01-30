@@ -1,5 +1,6 @@
 from ._anvil_designer import LeadershipDashboardTemplate
 from anvil import *
+import anvil.users
 import anvil.server
 import anvil.tables as tables
 from anvil.tables import app_tables
@@ -41,21 +42,43 @@ class LeadershipDashboard(LeadershipDashboardTemplate):
     # Get items needing attention
     all_items = list(app_tables.inspection_items.search())
 
-    # Filter by facility
+    # Filter out items with deleted inspections
+    valid_items = []
+    for item in all_items:
+      try:
+        # Test if the linked records still exist
+        _ = item['inspection']['facility']['name']
+        valid_items.append(item)
+      except:
+        # Skip items with deleted parent records
+        pass
+
+        # Filter by facility
     if facility_filter:
-      all_items = [i for i in all_items if i['inspection']['facility'] == facility_filter]
+      valid_items = [i for i in valid_items if i['inspection']['facility'] == facility_filter]
 
       # Filter by status
     status_filter = self.status_filter.selected_value
     if status_filter:
-      all_items = [i for i in all_items if i['status'] == status_filter]
+      valid_items = [i for i in valid_items if i['status'] == status_filter]
     else:
       # By default, show urgent and needs_attention only
-      all_items = [i for i in all_items if i['status'] in ['urgent', 'needs_attention']]
+      valid_items = [i for i in valid_items if i['status'] in ['urgent', 'needs_attention']]
 
       # Set issues repeating panel
-    self.issues_repeating.items = all_items
+    self.issues_repeating.items = valid_items
 
+  @handle("refresh_button", "click")
   def refresh_button_click(self, **event_args):
     """Refresh data when button clicked"""
     self.load_data()
+
+  @handle("home_button", "click")
+  def home_button_click(self, **event_args):
+    """Go to home"""
+    open_form('HomeForm')
+
+  @handle("new_inspection_button", "click")
+  def new_inspection_button_click(self, **event_args):
+    """Go to start inspection"""
+    open_form('StartInspectionForm')

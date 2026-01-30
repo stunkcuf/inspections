@@ -1,3 +1,4 @@
+import anvil.users
 import anvil.server
 import anvil.tables as tables
 from anvil.tables import app_tables
@@ -35,230 +36,331 @@ def populate_facilities():
   return "Facilities added!"
 
 @anvil.server.callable
-def populate_templates_weekly():
-  """Populate weekly inspection templates"""
+def clear_templates():
+  """Clear all existing templates"""
+  for row in app_tables.inspection_templates.search():
+    row.delete()
+  return "Templates cleared!"
 
-  weekly_building = [
-    "Check HVAC units for unusual noises or temperature issues",
-    "Inspect electrical panels for tripped breakers",
-    "Check for water leaks in restrooms and common areas",
-    "Test thermostats for proper operation",
-    "Verify emergency lighting is functional"
-  ]
+@anvil.server.callable
+def populate_weekly_comprehensive():
+  """Populate comprehensive weekly templates"""
 
-  weekly_common = [
-    "Inspect hallways for scuffed floors or lighting failures",
-    "Check restrooms for leaks, clogs, or broken fixtures",
-    "Test cafeteria equipment for safe operation"
-  ]
+  weekly_items = {
+    'building_systems': [
+      "Check HVAC units for unusual noises or temperature issues",
+      "Inspect electrical panels for tripped breakers",
+      "Check for water leaks in restrooms, kitchens, and common areas",
+      "Test thermostats for proper operation",
+      "Verify emergency lighting is functional",
+      "Check boilers for proper pressure and ignition",
+      "Inspect water heaters for correct temperature settings",
+      "Test occupancy sensors and automated lighting controls"
+    ],
+    'common_areas': [
+      "Inspect hallways for scuffed floors or lighting failures",
+      "Check restrooms for leaks, clogs, or broken fixtures",
+      "Test cafeteria equipment for safe operation (warmers, refrigerators, dishwashers)",
+      "Inspect drinking fountains for water quality and pressure",
+      "Check entryways for slipping hazards during wet weather"
+    ],
+    'outdoor_areas': [
+      "Check playground structures for visible damage or loose fasteners",
+      "Inspect parking lot for hazards and trip risks",
+      "Check exterior lighting functionality (walkways, parking lots)",
+      "Inspect outdoor stairwells for secure handrails",
+      "Review fencing and gate integrity around playgrounds"
+    ],
+    'emergency_systems': [
+      "Test fire alarms and smoke detectors",
+      "Verify emergency exits are well-lit and unobstructed",
+      "Check exit signage for functionality and visibility",
+      "Confirm all doors lock and latch properly",
+      "Test security cameras and access control panels"
+    ]
+  }
 
-  weekly_outdoor = [
-    "Check playground structures for visible damage",
-    "Inspect parking lot for hazards",
-    "Check exterior lighting functionality"
-  ]
-
-  order = 0
-  for item in weekly_building:
-    app_tables.inspection_templates.add_row(
-      inspection_type="weekly",
-      category="building_systems",
-      item_description=item,
-      order=order
-    )
-    order += 1
-
-  for item in weekly_common:
-    app_tables.inspection_templates.add_row(
-      inspection_type="weekly",
-      category="common_areas",
-      item_description=item,
-      order=order
-    )
-    order += 1
-
-  for item in weekly_outdoor:
-    app_tables.inspection_templates.add_row(
-      inspection_type="weekly",
-      category="outdoor_areas",
-      item_description=item,
-      order=order
-    )
-    order += 1
+  for category, items in weekly_items.items():
+    for order, item in enumerate(items):
+      app_tables.inspection_templates.add_row(
+        inspection_type="weekly",
+        category=category,
+        item_description=item,
+        order=order
+      )
 
   return "Weekly templates added!"
 
 @anvil.server.callable
-def populate_templates_monthly():
-  """Populate monthly inspection templates"""
+def populate_monthly_comprehensive():
+  """Populate comprehensive monthly templates"""
 
-  monthly_building = [
-    "Inspect HVAC units - check temperature regulation and unusual noises",
-    "Replace or clean HVAC air filters",
-    "Check boiler pressure levels and proper ignition",
-    "Test electrical panels for overheating or loose wiring",
-    "Inspect all lighting fixtures and replace burnt-out bulbs",
-    "Test occupancy sensors and automated lighting controls",
-    "Flush water systems to prevent sediment buildup",
-    "Verify water heaters operating at correct temperature",
-    "Inspect insulation around pipes and mechanical equipment",
-    "Confirm thermostats and control systems are calibrated"
-  ]
+  monthly_items = {
+    'building_systems': [
+      "Inspect HVAC units - check temperature regulation and unusual noises",
+      "Replace or clean HVAC air filters according to manufacturer guidelines",
+      "Check boiler pressure levels and proper ignition",
+      "Test electrical panels for tripped breakers, overheating, or loose wiring",
+      "Inspect all lighting fixtures and replace burnt-out bulbs or damaged ballasts",
+      "Test occupancy sensors and automated lighting controls",
+      "Flush water systems to prevent sediment buildup",
+      "Verify water heaters operating at correct temperature settings",
+      "Inspect insulation around pipes and mechanical equipment",
+      "Confirm thermostats and control systems are calibrated correctly",
+      "Check for pollutants, hazards and toxins accessible to children",
+      "Inspect ventilation systems for proper airflow"
+    ],
+    'classrooms': [
+      "Inspect flooring for loose tiles, damaged carpet, and tripping hazards",
+      "Check windows for proper opening/closing and safety latches",
+      "Verify classroom lighting levels and replace flickering or failed fixtures",
+      "Inspect desks, chairs, and tables for stability and damage",
+      "Test whiteboards and projectors for proper calibration",
+      "Check all electrical outlets and power strips for safe operation",
+      "Inspect HVAC vents for blockages caused by furniture or materials",
+      "Ensure storage cabinets and shelving are secure and anchored",
+      "Test classroom AV systems, speakers, and cables for clarity",
+      "Inspect for any choking, strangulation, electrical, or drowning hazards",
+      "Check that cribs, cots, feeding chairs meet CPSC/ASTM standards",
+      "Verify play equipment is accessible only to age-appropriate children"
+    ],
+    'common_areas': [
+      "Inspect hallways for floor damage or lighting failures",
+      "Check cafeteria equipment (warmers, refrigerators, dishwashers) for safe operation",
+      "Inspect restrooms for leaks, clogged drains, loose fixtures, broken hand dryers",
+      "Test drinking fountains for water quality and pressure",
+      "Inspect stairwells for secure handrails and non-slip treads",
+      "Check entryways for slipping hazards",
+      "Inspect cafeteria food preparation areas for cleanliness",
+      "Check that toileting/diapering areas are separated from food prep areas",
+      "Verify areas are clean and free from pests"
+    ],
+    'outdoor_areas': [
+      "Check playground structures for loose fasteners or damaged surfaces",
+      "Inspect playground surfacing for proper depth and evenness",
+      "Verify playground equipment meets CPSC/ASTM standards",
+      "Inspect sports fields for uneven ground, drainage issues, damaged turf",
+      "Inspect outdoor lighting including walkway and parking lot fixtures",
+      "Review fencing and gate integrity around playgrounds and athletic areas",
+      "Check for hazards posed by bodies of water or vehicular traffic proximity",
+      "Inspect outdoor play equipment for age-appropriate separation (infants/toddlers from preschoolers)"
+    ],
+    'emergency_systems': [
+      "Test fire alarms, smoke detectors, and pull stations",
+      "Inspect fire extinguishers for correct pressure and expiration dates",
+      "Verify emergency exits are well-lit and unobstructed",
+      "Inspect exit signage for functionality and visibility",
+      "Check gym equipment (hoops, bleachers, mats) for wear and mechanical issues",
+      "Test security cameras and access control panels",
+      "Confirm all exterior and interior doors lock and latch properly",
+      "Test emergency lighting and backup power systems",
+      "Inspect PA systems for clarity and campus-wide coverage",
+      "Verify alarm panels communicate properly with monitoring providers",
+      "Check fire doors for automatic closing and proper latch function",
+      "Verify fully-equipped and up-to-date first aid kits are accessible",
+      "Check appropriate fire safety supplies are available"
+    ],
+    'safety_documentation': [
+      "Log all inspections in digital system with date/time stamps",
+      "Review emergency evacuation maps for accuracy and posting",
+      "Verify child-specific health care and food allergy action plans are accessible",
+      "Confirm food allergies are posted prominently where food is served",
+      "Review incident reports and identify recurring safety issues"
+    ]
+  }
 
-  monthly_classrooms = [
-    "Inspect flooring for loose tiles and tripping hazards",
-    "Check windows for proper opening/closing and safety latches",
-    "Verify classroom lighting levels and replace flickering fixtures",
-    "Inspect desks, chairs, and tables for stability and damage",
-    "Test whiteboards and projectors for proper calibration",
-    "Check all electrical outlets and power strips",
-    "Inspect HVAC vents for blockages",
-    "Ensure storage cabinets and shelving are secure and anchored",
-    "Test classroom AV systems, speakers, and cables"
-  ]
-
-  monthly_common = [
-    "Inspect hallways for floor damage or lighting failures",
-    "Check cafeteria equipment (warmers, refrigerators, dishwashers)",
-    "Inspect restrooms for leaks, clogged drains, loose fixtures, broken hand dryers",
-    "Inspect outdoor lighting including walkway and parking lot fixtures",
-    "Test drinking fountains for water quality and pressure",
-    "Inspect stairwells for secure handrails and non-slip treads",
-    "Check entryways for slipping hazards"
-  ]
-
-  monthly_outdoor = [
-    "Check playground structures for loose fasteners or damaged surfaces",
-    "Check playground surfacing for depth and evenness",
-    "Inspect sports fields for uneven ground, drainage issues, damaged turf",
-    "Inspect outdoor stairwells for secure handrails and non-slip treads",
-    "Review fencing and gate integrity around playgrounds and athletic areas"
-  ]
-
-  monthly_specialized = [
-    "Inspect science lab fume hoods for proper airflow",
-    "Verify chemical storage cabinets are locked, labeled, and ventilated",
-    "Check gas shutoff valves and emergency eyewash stations",
-    "Test computer lab power supply and surge protection",
-    "Inspect art studio ventilation and equipment safety guards",
-    "Review kitchen appliances for temperature accuracy",
-    "Verify IT closets and server rooms have adequate cooling"
-  ]
-
-  order = 0
-  for item in monthly_building:
-    app_tables.inspection_templates.add_row(
-      inspection_type="monthly",
-      category="building_systems",
-      item_description=item,
-      order=order
-    )
-    order += 1
-
-  for item in monthly_classrooms:
-    app_tables.inspection_templates.add_row(
-      inspection_type="monthly",
-      category="classrooms",
-      item_description=item,
-      order=order
-    )
-    order += 1
-
-  for item in monthly_common:
-    app_tables.inspection_templates.add_row(
-      inspection_type="monthly",
-      category="common_areas",
-      item_description=item,
-      order=order
-    )
-    order += 1
-
-  for item in monthly_outdoor:
-    app_tables.inspection_templates.add_row(
-      inspection_type="monthly",
-      category="outdoor_areas",
-      item_description=item,
-      order=order
-    )
-    order += 1
-
-  for item in monthly_specialized:
-    app_tables.inspection_templates.add_row(
-      inspection_type="monthly",
-      category="specialized_areas",
-      item_description=item,
-      order=order
-    )
-    order += 1
+  for category, items in monthly_items.items():
+    for order, item in enumerate(items):
+      app_tables.inspection_templates.add_row(
+        inspection_type="monthly",
+        category=category,
+        item_description=item,
+        order=order
+      )
 
   return "Monthly templates added!"
 
 @anvil.server.callable
-def populate_templates_seasonal():
-  """Populate seasonal inspection templates"""
+def populate_seasonal_comprehensive():
+  """Populate comprehensive seasonal templates"""
 
-  seasonal_summer = [
-    "Deep clean classrooms, hallways, restrooms, and cafeterias",
-    "Strip and refinish floors and perform carpet extraction",
-    "Conduct full HVAC servicing (coils, filters, refrigerant, thermostats)",
-    "Inspect and repair roof membranes, flashing, and drainage",
-    "Reseal parking lots and repaint exterior lines",
-    "Repair cracked sidewalks and exterior handrails",
-    "Repaint interior walls, doors, and high-traffic areas",
-    "Service playground equipment and resurface where needed"
-  ]
+  seasonal_summer = {
+    'building_systems': [
+      "Deep clean all classrooms, hallways, restrooms, and cafeterias",
+      "Strip and refinish floors and perform full carpet extraction",
+      "Disinfect all high-touch surfaces campus-wide",
+      "Conduct full HVAC servicing (coils, filters, refrigerant, thermostats)",
+      "Inspect and repair roof membranes, flashing, and drainage",
+      "Inspect insulation, caulking, and thermal seals",
+      "Service all mechanical equipment and perform preventive maintenance",
+      "Repaint interior walls, doors, and high-traffic areas"
+    ],
+    'outdoor_areas': [
+      "Service playground equipment and resurface where needed",
+      "Reseal parking lots and repaint exterior lines",
+      "Repair cracked sidewalks and exterior handrails",
+      "Inspect and repair sports field irrigation systems",
+      "Aerate and overseed sports fields as needed",
+      "Trim trees and remove dead branches",
+      "Inspect exterior walls and foundations for cracks",
+      "Power wash exterior surfaces and entryways"
+    ],
+    'safety_systems': [
+      "Complete annual fire safety inspection and certification",
+      "Test all emergency lighting and backup generators",
+      "Inspect and service fire extinguishers",
+      "Update emergency contact lists and evacuation procedures",
+      "Conduct comprehensive safety audit of all facilities"
+    ]
+  }
 
-  seasonal_fall = [
-    "Test and tune heating systems (boilers, furnaces, radiators)",
-    "Check for carbon monoxide leaks and inspect flues",
-    "Clean gutters and downspouts to prevent blockages and ice dams",
-    "Inspect roof for weather-related damage or loose shingles",
-    "Replace worn weather stripping on doors and windows",
-    "Inspect insulation, caulking, and thermal seals",
-    "Test emergency generators and backup power systems",
-    "Verify snow-removal equipment is operational",
-    "Inspect exterior lighting for early sunsets and storm seasons"
-  ]
+  seasonal_fall = {
+    'building_systems': [
+      "Test and tune heating systems (boilers, furnaces, radiators)",
+      "Check for carbon monoxide leaks and inspect flues",
+      "Replace HVAC filters before heating season",
+      "Inspect insulation, caulking, and thermal seals",
+      "Replace worn weather stripping on doors and windows",
+      "Test thermostats and heating controls for proper operation",
+      "Inspect pipes for proper insulation to prevent freezing",
+      "Verify emergency generators and backup power systems operational"
+    ],
+    'outdoor_areas': [
+      "Clean gutters and downspouts to prevent blockages and ice dams",
+      "Inspect roof for weather-related damage or loose shingles",
+      "Verify snow-removal equipment is operational",
+      "Inspect exterior lighting for early sunsets and storm seasons",
+      "Check outdoor water systems and winterize as needed",
+      "Inspect walkways for winter slip hazards",
+      "Stockpile ice melt and snow removal supplies"
+    ],
+    'safety_systems': [
+      "Test heating system safety controls",
+      "Inspect emergency exits for winter accessibility",
+      "Update winter weather emergency procedures",
+      "Check that emergency supplies include winter-specific items"
+    ]
+  }
 
-  seasonal_spring = [
-    "Aerate, seed, and repair sports fields",
-    "Inspect and repair irrigation systems",
-    "Trim trees and remove fallen branches",
-    "Refresh playground surfacing after winter compaction",
-    "Conduct campus-wide pest inspections and treatments",
-    "Seal potential pest entry points in kitchens and storage rooms",
-    "Update safety equipment including first-aid kits and AED checks",
-    "Check exterior walls and foundations for winter-related cracks"
-  ]
+  seasonal_spring = {
+    'outdoor_areas': [
+      "Aerate, seed, and repair sports fields",
+      "Inspect and repair irrigation systems",
+      "Trim trees and remove fallen branches",
+      "Refresh playground surfacing after winter compaction",
+      "Inspect playground equipment for winter damage",
+      "Repair winter damage to parking lots and sidewalks",
+      "Check exterior walls and foundations for winter-related cracks",
+      "Clean and inspect outdoor drainage systems"
+    ],
+    'building_systems': [
+      "Transition HVAC from heating to cooling mode",
+      "Inspect roof and gutters for winter damage",
+      "Check weather seals and caulking for damage",
+      "Test cooling systems before summer heat",
+      "Inspect exterior paint and siding for damage"
+    ],
+    'pest_safety': [
+      "Conduct campus-wide pest inspections and treatments",
+      "Seal potential pest entry points in kitchens and storage rooms",
+      "Inspect outdoor areas for pest nesting sites",
+      "Review pest control procedures with staff"
+    ],
+    'safety_systems': [
+      "Update safety equipment including first-aid kits",
+      "Check AED units for battery life and functionality",
+      "Inspect fire extinguishers and replace expired units",
+      "Review and update emergency contact information",
+      "Conduct spring safety drills"
+    ]
+  }
 
-  order = 0
-  for item in seasonal_summer:
-    app_tables.inspection_templates.add_row(
-      inspection_type="seasonal_summer",
-      category="building_systems",
-      item_description=item,
-      order=order
-    )
-    order += 1
+  # Add seasonal summer
+  for category, items in seasonal_summer.items():
+    for order, item in enumerate(items):
+      app_tables.inspection_templates.add_row(
+        inspection_type="seasonal_summer",
+        category=category,
+        item_description=item,
+        order=order
+      )
 
-  order = 0
-  for item in seasonal_fall:
-    app_tables.inspection_templates.add_row(
-      inspection_type="seasonal_fall",
-      category="building_systems",
-      item_description=item,
-      order=order
-    )
-    order += 1
+    # Add seasonal fall
+  for category, items in seasonal_fall.items():
+    for order, item in enumerate(items):
+      app_tables.inspection_templates.add_row(
+        inspection_type="seasonal_fall",
+        category=category,
+        item_description=item,
+        order=order
+      )
 
-  order = 0
-  for item in seasonal_spring:
-    app_tables.inspection_templates.add_row(
-      inspection_type="seasonal_spring",
-      category="building_systems",
-      item_description=item,
-      order=order
-    )
-    order += 1
+    # Add seasonal spring
+  for category, items in seasonal_spring.items():
+    for order, item in enumerate(items):
+      app_tables.inspection_templates.add_row(
+        inspection_type="seasonal_spring",
+        category=category,
+        item_description=item,
+        order=order
+      )
 
   return "Seasonal templates added!"
+
+@anvil.server.callable
+def get_all_facilities():
+  """Get all facilities"""
+  return list(app_tables.facilities.search())
+
+@anvil.server.callable
+def create_inspection(facility, inspection_type):
+  """Create a new inspection"""
+  inspection = app_tables.inspections.add_row(
+    facility=facility,
+    inspection_type=inspection_type,
+    inspection_date=datetime.datetime.now().date(),
+    completed=False
+  )
+  return inspection
+
+  def load_data(self):
+    """Load inspections and issues"""
+    # Get completed inspections
+    inspections = list(app_tables.inspections.search(completed=True))
+
+    # Filter by facility if selected
+    facility_filter = self.facility_filter.selected_value
+    if facility_filter:
+      inspections = [i for i in inspections if i['facility'] == facility_filter]
+
+    # Set inspections repeating panel
+    self.inspections_repeating.items = inspections
+
+    # Get items needing attention
+    all_items = list(app_tables.inspection_items.search())
+
+    # Filter out items with deleted inspections
+    valid_items = []
+    for item in all_items:
+      try:
+        # Test if the linked records still exist
+        _ = item['inspection']['facility']['name']
+        valid_items.append(item)
+      except:
+        # Skip items with deleted parent records
+        pass
+
+    # Filter by facility
+    if facility_filter:
+      valid_items = [i for i in valid_items if i['inspection']['facility'] == facility_filter]
+
+    # Filter by status
+    status_filter = self.status_filter.selected_value
+    if status_filter:
+      valid_items = [i for i in valid_items if i['status'] == status_filter]
+    else:
+      # By default, show urgent and needs_attention only
+      valid_items = [i for i in valid_items if i['status'] in ['urgent', 'needs_attention']]
+
+    # Set issues repeating panel
+    self.issues_repeating.items = valid_items

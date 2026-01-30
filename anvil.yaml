@@ -1,4 +1,106 @@
 allow_embedding: false
+db_schema:
+  facilities:
+    client: search
+    columns:
+    - admin_ui: {order: 0, width: 200}
+      name: name
+      type: string
+    - admin_ui: {order: 1, width: 200}
+      name: location_code
+      type: string
+    - admin_ui: {order: 2, width: 200}
+      name: active
+      type: string
+    - admin_ui: {order: 3, width: 200}
+      name: notes
+      type: string
+    server: search
+    title: facilities
+  inspection_items:
+    client: full
+    columns:
+    - admin_ui: {order: 2, width: 200}
+      name: status
+      type: string
+    - admin_ui: {order: 3, width: 200}
+      name: notes
+      type: string
+    - admin_ui: {order: 4, width: 200}
+      name: photo
+      type: media
+    - admin_ui: {order: 5, width: 200}
+      name: checked_at
+      type: datetime
+    - admin_ui: {order: -1, width: 200}
+      name: inspection
+      target: inspections
+      type: link_single
+    - admin_ui: {order: 0, width: 200}
+      name: template_item
+      target: inspection_templates
+      type: link_single
+    server: full
+    title: inspection_items
+  inspection_templates:
+    client: full
+    columns:
+    - admin_ui: {order: 0, width: 200}
+      name: inspection_type
+      type: string
+    - admin_ui: {order: 1, width: 200}
+      name: category
+      type: string
+    - admin_ui: {order: 2, width: 200}
+      name: item_description
+      type: string
+    - admin_ui: {order: 3, width: 200}
+      name: order
+      type: number
+    server: full
+    title: inspection_templates
+  inspections:
+    client: full
+    columns:
+    - admin_ui: {order: 1, width: 200}
+      name: inspection_type
+      type: string
+    - admin_ui: {order: 3, width: 200}
+      name: inspection_date
+      type: date
+    - admin_ui: {order: 5, width: 200}
+      name: notes
+      type: string
+    - admin_ui: {order: 0, width: 200}
+      name: facility
+      target: facilities
+      type: link_single
+    - admin_ui: {order: 1.5, width: 200}
+      name: inspector
+      target: users
+      type: link_single
+    - admin_ui: {order: 4, width: 200}
+      name: completed
+      type: bool
+    server: full
+    title: inspections
+  users:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 200}
+      name: email
+      type: string
+    - admin_ui: {order: 1, width: 200}
+      name: name
+      type: string
+    - admin_ui: {order: 2, width: 200}
+      name: role
+      type: string
+    - admin_ui: {order: 3, width: 200}
+      name: active
+      type: string
+    server: full
+    title: users
 dependencies: []
 name: M3 App 1
 package_name: M3_App_1
@@ -8,5 +110,9 @@ runtime_options:
   legacy_features: {bootstrap3: true, class_names: true}
   server_spec: {base: python310-minimal}
   version: 3
-services: []
-startup_form: Form1
+services:
+- client_config: {}
+  server_config: {}
+  source: /runtime/services/tables.yml
+startup: {module: LeadershipDashboard, type: form}
+startup_form: null

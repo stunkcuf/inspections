@@ -1,0 +1,20 @@
+components:
+- layout_properties: {grid_position: 'YCKDEL,SFPYVX'}
+  name: facility_label
+  properties: {}
+  type: Label
+- layout_properties: {grid_position: 'IOQNEM,MHEUSI'}
+  name: inspection_type_label
+  properties: {}
+  type: Label
+- layout_properties: {grid_position: 'PFHKTB,PTVUSG'}
+  name: checklist_panel
+  properties: {}
+  type: ColumnPanel
+- event_bindings: {}
+  layout_properties: {grid_position: 'HTNPBE,KTINVE'}
+  name: submit_button
+  properties: {text: Submit}
+  type: Button
+container: {type: ColumnPanel}
+is_package: true

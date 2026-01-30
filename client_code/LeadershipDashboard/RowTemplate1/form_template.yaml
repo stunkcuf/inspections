@@ -1,0 +1,15 @@
+components:
+- layout_properties: {column: JKSDUP}
+  name: facility_label
+  properties: {}
+  type: Label
+- layout_properties: {column: VJQQOR}
+  name: inspection_type_label
+  properties: {}
+  type: Label
+- layout_properties: {column: OJLQEN}
+  name: date_label
+  properties: {}
+  type: Label
+container: {type: DataRowPanel}
+is_package: true

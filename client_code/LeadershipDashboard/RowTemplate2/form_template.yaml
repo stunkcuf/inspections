@@ -1,0 +1,19 @@
+components:
+- layout_properties: {column: JKSDUP}
+  name: facility_label
+  properties: {}
+  type: Label
+- layout_properties: {column: VJQQOR}
+  name: item_label
+  properties: {}
+  type: Label
+- layout_properties: {column: OJLQEN}
+  name: status_label
+  properties: {}
+  type: Label
+- layout_properties: {}
+  name: notes_label
+  properties: {}
+  type: Label
+container: {type: DataRowPanel}
+is_package: true

@@ -11,5 +11,9 @@ components:
   name: date_label
   properties: {}
   type: Label
+- layout_properties: {}
+  name: items_count_label
+  properties: {}
+  type: Label
 container: {type: DataRowPanel}
 is_package: true

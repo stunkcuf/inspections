@@ -9,6 +9,11 @@ components:
   properties: {text: Back}
   type: Button
 - event_bindings: {}
+  layout_properties: {grid_position: 'YCKDEL,FSXRIH'}
+  name: cancel_button
+  properties: {text: ❌ Cancel Inspection}
+  type: Button
+- event_bindings: {}
   layout_properties: {grid_position: 'YCKDEL,ZWWWXX'}
   name: home_button
   properties: {text: Home}

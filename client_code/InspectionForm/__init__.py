@@ -32,18 +32,19 @@ class InspectionForm(InspectionFormTemplate):
         categories[category] = []
       categories[category].append(template)
 
-      # Sort items within each category by order
+    # Sort items within each category by order
     for category in categories:
       categories[category].sort(key=lambda x: x['order'])
 
-      # Build the checklist UI
+    # Build the checklist UI
     for category_name, items in sorted(categories.items()):
       # Add category header
       category_label = Label(
         text=category_name.replace('_', ' ').title(),
         bold=True,
         font_size=16,
-        spacing_above="medium"
+        spacing_above="medium",
+        role="checklist-category"
       )
       self.checklist_panel.add_component(category_label)
 
@@ -67,9 +68,9 @@ class InspectionForm(InspectionFormTemplate):
     status_dropdown = DropDown(
       items=[
         ('Select Status', None),
-        ('Good', 'good'),
-        ('Needs Attention', 'needs_attention'),
-        ('Urgent', 'urgent')
+        ('✅ Good', 'good'),
+        ('⚠️ Needs Attention', 'needs_attention'),
+        ('🚨 Urgent', 'urgent')
       ],
       width=150,
       spacing_above="none",
@@ -86,7 +87,7 @@ class InspectionForm(InspectionFormTemplate):
 
     # Photo upload
     photo_upload = FileLoader(
-      text="Upload Photo",
+      text="📷 Upload Photo",
       width=120,
       spacing_above="none",
       spacing_below="none"
@@ -105,7 +106,6 @@ class InspectionForm(InspectionFormTemplate):
 
     return item_panel
 
-  @handle("submit_button", "click")
   def submit_button_click(self, **event_args):
     """Save inspection and mark as complete"""
 
@@ -127,7 +127,7 @@ class InspectionForm(InspectionFormTemplate):
           elif isinstance(child, FileLoader) and hasattr(child, 'tag'):
             photo_upload = child
 
-            # Only save if status was selected
+        # Only save if status was selected
         if status_dropdown and status_dropdown.selected_value:
           template = status_dropdown.tag
 
@@ -144,7 +144,7 @@ class InspectionForm(InspectionFormTemplate):
           )
           saved_count += 1
 
-        # Mark inspection as complete
+    # Mark inspection as complete
     self.inspection['completed'] = True
 
     # Show confirmation
@@ -153,14 +153,20 @@ class InspectionForm(InspectionFormTemplate):
     # Go back to start form
     open_form('StartInspectionForm')
 
-  @handle("back_button", "click")
   def back_button_click(self, **event_args):
     """Go back to start inspection"""
-    import navigation
-    navigation.go_to_start_inspection()
-  
-  @handle("home_button", "click")
+    open_form('StartInspectionForm')
+
   def home_button_click(self, **event_args):
     """Go to home"""
-    import navigation
-    navigation.go_to_home()
+    open_form('HomeForm')
+
+  def cancel_button_click(self, **event_args):
+    """Cancel inspection and go back"""
+    # Ask for confirmation
+    if confirm("Are you sure you want to cancel this inspection? Any progress will be lost."):
+      # Delete the incomplete inspection record
+      self.inspection.delete()
+
+      # Go back to start inspection form
+      open_form('StartInspectionForm')

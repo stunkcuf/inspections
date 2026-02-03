@@ -8,11 +8,9 @@ class RowTemplate1(RowTemplate1Template):
     self.init_components(**properties)
     self.item = properties.get('item')
 
-    print(f"RowTemplate1 received item: {self.item}")  # Debug
-
     if self.item:
       try:
-        # Try to access the data
+        # Get data from inspection
         facility_name = self.item['facility']['name']
         inspection_type = self.item['inspection_type'].replace('_', ' ').title()
         inspection_date = self.item['inspection_date'].strftime('%Y-%m-%d') if self.item['inspection_date'] else 'N/A'
@@ -20,17 +18,12 @@ class RowTemplate1(RowTemplate1Template):
         # Count items
         items_count = len(list(app_tables.inspection_items.search(inspection=self.item)))
 
-        # Set labels
-        self.label_1.text = facility_name
-        self.label_2.text = inspection_type
-        self.label_3.text = inspection_date
-        self.label_4.text = f"{items_count} items"
-
-        print(f"RowTemplate1 populated: {facility_name}, {inspection_type}")  # Debug
+        # Set labels with correct names
+        self.facility_label.text = facility_name
+        self.inspection_type_label.text = inspection_type
+        self.date_label.text = inspection_date
+        self.items_count_label.text = f"{items_count} items"
 
       except Exception as e:
-        # If record is deleted, hide this row
-        print(f"RowTemplate1 error: {e}")  # Debug
+        print(f"RowTemplate1 error: {e}")
         self.visible = False
-    else:
-      print("RowTemplate1: No item received")  # Debug

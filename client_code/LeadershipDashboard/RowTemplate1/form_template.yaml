@@ -15,5 +15,10 @@ components:
   name: items_count_label
   properties: {}
   type: Label
+- event_bindings: {}
+  layout_properties: {column: IGYKLY}
+  name: delete_button
+  properties: {text: 🗑️ Delete}
+  type: Button
 container: {type: DataRowPanel}
 is_package: true

@@ -405,3 +405,22 @@ def resolve_inspection_item(item, user, notes=""):
     item['resolved_by'] = user
     item['resolution_notes'] = notes
     return "Item marked as resolved"
+
+@anvil.server.callable
+def delete_inspection(inspection):
+    """Delete an inspection and all its items"""
+    # Delete all inspection items first
+    for item in app_tables.inspection_items.search(inspection=inspection):
+      item.delete()
+  
+      # Delete the inspection
+    inspection.delete()
+  
+    return "Inspection deleted"
+
+@anvil.server.callable
+def is_user_admin(user):
+  """Check if user is an admin"""
+  if not user:
+    return False
+  return user.get('role') == 'admin'

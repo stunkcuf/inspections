@@ -8,6 +8,19 @@ class RowTemplate2(RowTemplate2Template):
     self.init_components(**properties)
     self.item = properties.get('item')
 
+    # Check if current user is admin
+    current_user = anvil.users.get_user()
+    is_admin = False
+    if current_user:
+      try:
+        is_admin = current_user['role'] == 'admin'
+      except:
+        is_admin = False
+
+    # Show/hide resolve button based on admin status
+    if hasattr(self, 'resolve_button'):
+      self.resolve_button.visible = is_admin
+
     if self.item:
       try:
         # Get data from inspection item

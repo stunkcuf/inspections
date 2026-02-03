@@ -49,6 +49,12 @@ class InspectionForm(InspectionFormTemplate):
 
   def show_page(self):
     """Display current page of checklist"""
+    # Check if we have any categories
+    if not self.categories_list:
+      alert("No checklist items found for this inspection type. Please contact your administrator.")
+      open_form('StartInspectionForm')
+      return
+
     # Clear existing components
     self.checklist_panel.clear()
 
@@ -67,9 +73,22 @@ class InspectionForm(InspectionFormTemplate):
     self.checklist_panel.add_component(category_label)
 
     # Add each checklist item for this category
+    items_added = 0
     for template in items:
       item_row = self.create_checklist_item(template)
-      self.checklist_panel.add_component(item_row)
+      if item_row:  # Only add if not None (not filtered out)
+        self.checklist_panel.add_component(item_row)
+        items_added += 1
+
+    # If no items were added for this category, show a message
+    if items_added == 0:
+      no_items_label = Label(
+        text="No applicable items for this facility type",
+        italic=True,
+        spacing_above="medium",
+        foreground="#64748b"
+      )
+      self.checklist_panel.add_component(no_items_label)
 
     # Update navigation buttons
     self.update_navigation_buttons()
@@ -98,6 +117,26 @@ class InspectionForm(InspectionFormTemplate):
 
   def create_checklist_item(self, template):
     """Create a single checklist item row"""
+
+    # Get facility type (default to childcare if not set)
+    try:
+      facility_type = self.inspection['facility']['facility_type']
+      if not facility_type:
+        facility_type = 'childcare'
+    except:
+      facility_type = 'childcare'
+
+    # Skip playground items for office/maintenance facilities
+    if facility_type in ['office', 'maintenance']:
+      item_text = template['item_description'].lower()
+      playground_keywords = [
+        'playground', 'play equipment', 'play area', 
+        'sports field', 'athletic', 'gym equipment',
+        'bleachers', 'mats', 'hoops'
+      ]
+      if any(keyword in item_text for keyword in playground_keywords):
+        return None  # Don't create this item
+
     # Create column panel for vertical layout on mobile
     item_panel = ColumnPanel(spacing_above="small", spacing_below="small")
     item_panel.role = "checklist-item"

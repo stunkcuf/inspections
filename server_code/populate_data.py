@@ -36,6 +36,41 @@ def populate_facilities():
   return "Facilities added!"
 
 @anvil.server.callable
+def update_facility_types():
+  """Add facility types to existing facilities"""
+
+  childcare_facilities = [
+    "NELC", "Irrigon", "Umatilla", "Umatilla MOD", "Pine Tree",
+    "HCSR Building A", "HCSR Building B", "HCSR Building C",
+    "HCSR Building D1 & D2", "HCSR Building E1 & E2",
+    "CW", "HCDC", "Airport Way"
+  ]
+
+  office_facilities = ["Main Office", "Annex", "DCEL"]
+
+  maintenance_facilities = ["AOC/Bus Barn"]
+
+  # Update childcare facilities
+  for name in childcare_facilities:
+    facility = app_tables.facilities.get(name=name)
+    if facility:
+      facility['facility_type'] = "childcare"
+
+    # Update office facilities
+  for name in office_facilities:
+    facility = app_tables.facilities.get(name=name)
+    if facility:
+      facility['facility_type'] = "office"
+
+    # Update maintenance facilities
+  for name in maintenance_facilities:
+    facility = app_tables.facilities.get(name=name)
+    if facility:
+      facility['facility_type'] = "maintenance"
+
+  return "Facility types updated!"
+
+@anvil.server.callable
 def clear_templates():
   """Clear all existing templates"""
   for row in app_tables.inspection_templates.search():
@@ -242,6 +277,35 @@ def populate_seasonal_comprehensive():
     ]
   }
 
+  seasonal_winter = {
+    'building_systems': [
+      "Test and tune heating systems (boilers, furnaces, radiators)",
+      "Check for carbon monoxide leaks and inspect flues",
+      "Inspect heating system efficiency and performance",
+      "Inspect insulation, caulking, and thermal seals",
+      "Check weather stripping on doors and windows",
+      "Test thermostats and heating controls for proper operation",
+      "Inspect pipes for proper insulation to prevent freezing",
+      "Verify emergency generators and backup power systems operational"
+    ],
+    'outdoor_areas': [
+      "Inspect gutters and downspouts for ice buildup",
+      "Check roof for snow load and ice dam formation",
+      "Verify snow-removal equipment is functional",
+      "Inspect exterior lighting during winter conditions",
+      "Check outdoor water systems remain winterized",
+      "Inspect walkways for ice and snow hazards",
+      "Verify ice melt supplies are stocked"
+    ],
+    'safety_systems': [
+      "Test heating system safety controls",
+      "Inspect emergency exits remain accessible during winter",
+      "Review winter weather emergency procedures",
+      "Check that emergency supplies include winter-specific items",
+      "Test emergency lighting during short daylight hours"
+    ]
+  }
+
   seasonal_spring = {
     'outdoor_areas': [
       "Aerate, seed, and repair sports fields",
@@ -285,7 +349,7 @@ def populate_seasonal_comprehensive():
         order=order
       )
 
-    # Add seasonal fall
+  # Add seasonal fall
   for category, items in seasonal_fall.items():
     for order, item in enumerate(items):
       app_tables.inspection_templates.add_row(
@@ -295,7 +359,17 @@ def populate_seasonal_comprehensive():
         order=order
       )
 
-    # Add seasonal spring
+  # Add seasonal winter
+  for category, items in seasonal_winter.items():
+    for order, item in enumerate(items):
+      app_tables.inspection_templates.add_row(
+        inspection_type="seasonal_winter",
+        category=category,
+        item_description=item,
+        order=order
+      )
+
+  # Add seasonal spring
   for category, items in seasonal_spring.items():
     for order, item in enumerate(items):
       app_tables.inspection_templates.add_row(
@@ -323,44 +397,11 @@ def create_inspection(facility, inspection_type):
   )
   return inspection
 
-  def load_data(self):
-    """Load inspections and issues"""
-    # Get completed inspections
-    inspections = list(app_tables.inspections.search(completed=True))
-
-    # Filter by facility if selected
-    facility_filter = self.facility_filter.selected_value
-    if facility_filter:
-      inspections = [i for i in inspections if i['facility'] == facility_filter]
-
-    # Set inspections repeating panel
-    self.inspections_repeating.items = inspections
-
-    # Get items needing attention
-    all_items = list(app_tables.inspection_items.search())
-
-    # Filter out items with deleted inspections
-    valid_items = []
-    for item in all_items:
-      try:
-        # Test if the linked records still exist
-        _ = item['inspection']['facility']['name']
-        valid_items.append(item)
-      except:
-        # Skip items with deleted parent records
-        pass
-
-    # Filter by facility
-    if facility_filter:
-      valid_items = [i for i in valid_items if i['inspection']['facility'] == facility_filter]
-
-    # Filter by status
-    status_filter = self.status_filter.selected_value
-    if status_filter:
-      valid_items = [i for i in valid_items if i['status'] == status_filter]
-    else:
-      # By default, show urgent and needs_attention only
-      valid_items = [i for i in valid_items if i['status'] in ['urgent', 'needs_attention']]
-
-    # Set issues repeating panel
-    self.issues_repeating.items = valid_items
+@anvil.server.callable
+def resolve_inspection_item(item, user, notes=""):
+    """Mark an inspection item as resolved"""
+    item['resolved'] = True
+    item['resolved_date'] = datetime.datetime.now()
+    item['resolved_by'] = user
+    item['resolution_notes'] = notes
+    return "Item marked as resolved"

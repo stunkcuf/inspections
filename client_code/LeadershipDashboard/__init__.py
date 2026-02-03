@@ -98,3 +98,63 @@ class LeadershipDashboard(LeadershipDashboardTemplate):
   def new_inspection_button_click(self, **event_args):
     """Go to start inspection"""
     open_form('StartInspectionForm')
+    def load_data(self):
+      """Load inspections and issues"""
+    # Get completed inspections
+    inspections = list(app_tables.inspections.search(completed=True))
+
+    # Filter by facility if selected
+    facility_filter = self.facility_filter.selected_value
+    if facility_filter:
+      inspections = [i for i in inspections if i['facility'] == facility_filter]
+
+    # Filter out deleted records
+    valid_inspections = []
+    for insp in inspections:
+      try:
+        _ = insp['facility']['name']
+        valid_inspections.append(insp)
+      except:
+        pass
+
+    # Set inspections repeating panel
+    self.inspections_repeating.items = valid_inspections
+
+    print(f"Loaded {len(valid_inspections)} inspections")
+
+    # Get items needing attention - EXCLUDE RESOLVED ITEMS
+    all_items = list(app_tables.inspection_items.search())
+
+    # Filter out items with deleted inspections AND resolved items
+    valid_items = []
+    for item in all_items:
+      try:
+        # Test if the linked records still exist
+        _ = item['inspection']['facility']['name']
+        _ = item['template_item']['item_description']
+
+        # Skip resolved items
+        if item.get('resolved'):
+          continue
+
+        valid_items.append(item)
+      except:
+        # Skip items with deleted parent records
+        pass
+
+    # Filter by facility
+    if facility_filter:
+      valid_items = [i for i in valid_items if i['inspection']['facility'] == facility_filter]
+
+    # Filter by status
+    status_filter = self.status_filter.selected_value
+    if status_filter:
+      valid_items = [i for i in valid_items if i['status'] == status_filter]
+    else:
+      # By default, show urgent and needs_attention only
+      valid_items = [i for i in valid_items if i['status'] in ['urgent', 'needs_attention']]
+
+    # Set issues repeating panel
+    self.issues_repeating.items = valid_items
+
+    print(f"Loaded {len(valid_items)} unresolved issues")

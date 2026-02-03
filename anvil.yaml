@@ -1,7 +1,7 @@
 allow_embedding: false
 db_schema:
   facilities:
-    client: search
+    client: full
     columns:
     - admin_ui: {order: 0, width: 200}
       name: name
@@ -15,7 +15,10 @@ db_schema:
     - admin_ui: {order: 3, width: 200}
       name: notes
       type: string
-    server: search
+    - admin_ui: {order: 4, width: 200}
+      name: facility_type
+      type: string
+    server: full
     title: facilities
   inspection_items:
     client: full
@@ -40,6 +43,19 @@ db_schema:
       name: template_item
       target: inspection_templates
       type: link_single
+    - admin_ui: {order: 6, width: 200}
+      name: resolved
+      type: bool
+    - admin_ui: {order: 7, width: 200}
+      name: resolved_date
+      type: datetime
+    - admin_ui: {order: 8, width: 200}
+      name: resolved_by
+      target: users
+      type: link_single
+    - admin_ui: {order: 9, width: 200}
+      name: resolution_notes
+      type: string
     server: full
     title: inspection_items
   inspection_templates:

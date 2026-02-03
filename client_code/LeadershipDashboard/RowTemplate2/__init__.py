@@ -1,5 +1,7 @@
 from ._anvil_designer import RowTemplate2Template
 from anvil import *
+import anvil.users
+import anvil.server
 
 class RowTemplate2(RowTemplate2Template):
   def __init__(self, **properties):
@@ -33,3 +35,34 @@ class RowTemplate2(RowTemplate2Template):
       except Exception as e:
         print(f"RowTemplate2 error: {e}")
         self.visible = False
+
+  @handle("resolve_button", "click")
+  def resolve_button_click(self, **event_args):
+    """Mark this item as resolved"""
+    # Get current user
+    user = anvil.users.get_user()
+
+    if not user:
+      alert("You must be logged in to resolve items")
+      return
+
+    # Ask for confirmation and resolution notes
+    notes_box = TextBox(placeholder="Enter resolution notes (e.g., 'Work order #1234 created')", width=400)
+
+    result = alert(
+      content=notes_box,
+      title="Resolve Issue - Add Notes",
+      buttons=[("Cancel", False), ("Resolve", True)]
+    )
+
+    if result:
+      # Get the notes text
+      resolution_notes = notes_box.text or "Resolved without notes"
+
+      # Mark as resolved
+      anvil.server.call('resolve_inspection_item', self.item, user, resolution_notes)
+
+      # Remove this row from display
+      self.remove_from_parent()
+
+      Notification("✅ Item marked as resolved and removed from list").show()

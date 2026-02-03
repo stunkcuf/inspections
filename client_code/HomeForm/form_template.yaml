@@ -34,6 +34,16 @@ components:
     name: welcome_label
     properties: {}
     type: Label
+  - event_bindings: {}
+    layout_properties: {}
+    name: button_update_types_clic
+    properties: {text: Update facility types, visible: false}
+    type: Button
+  - event_bindings: {}
+    layout_properties: {}
+    name: populate_all_button
+    properties: {text: Populate All, visible: false}
+    type: Button
   layout_properties: {slot: nav-right}
   name: navbar_links
   properties: {}

@@ -22,7 +22,7 @@ class HomeForm(HomeFormTemplate):
         self.logout_button.visible = False
         return
 
-        # User is logged in
+    # User is logged in
     self.welcome_label.text = f"Welcome, {self.user['email']}!"
     self.logout_button.visible = True
 
@@ -41,3 +41,26 @@ class HomeForm(HomeFormTemplate):
     """Logout and return to home"""
     anvil.users.logout()
     open_form('HomeForm')
+
+  @handle("button_update_types_clic", "click")
+  def button_update_types_clic_click(self, **event_args):
+    """Update facility types"""
+    result = anvil.server.call('update_facility_types')
+    alert(result)
+
+  @handle("populate_all_button", "click")
+  def populate_all_button_click(self, **event_args):
+    """Populate all templates"""
+    # Populate weekly
+    result1 = anvil.server.call('populate_weekly_comprehensive')
+    print(result1)
+
+    # Populate monthly
+    result2 = anvil.server.call('populate_monthly_comprehensive')
+    print(result2)
+
+    # Populate seasonal (includes summer, fall, winter, spring)
+    result3 = anvil.server.call('populate_seasonal_comprehensive')
+    print(result3)
+
+    alert("All templates populated!")

@@ -7,13 +7,18 @@ components:
   name: item_label
   properties: {}
   type: Label
-- layout_properties: {column: OJLQEN}
-  name: status_label
-  properties: {}
-  type: Label
 - layout_properties: {column: OKPMFE}
   name: notes_label
   properties: {}
   type: Label
+- layout_properties: {column: OJLQEN}
+  name: status_label
+  properties: {}
+  type: Label
+- event_bindings: {}
+  layout_properties: {column: RZQGBQ}
+  name: resolve_button
+  properties: {text: ✅ Resolve}
+  type: Button
 container: {type: DataRowPanel}
 is_package: true

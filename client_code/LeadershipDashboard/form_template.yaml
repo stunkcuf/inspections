@@ -35,9 +35,10 @@ components:
     name: inspections_grid
     properties:
       columns:
-      - {data_key: column_1, id: JKSDUP, title: Column 1}
-      - {data_key: column_2, id: VJQQOR, title: Column 2}
-      - {data_key: column_3, id: OJLQEN, title: Column 3}
+      - {data_key: column_1, id: JKSDUP, title: Facility, width: '200'}
+      - {data_key: column_2, id: VJQQOR, title: Type, width: '200'}
+      - {data_key: column_3, id: OJLQEN, title: Date, width: '150'}
+      - {data_key: column_4, id: RSQXCZ, title: Items, width: '100'}
     type: DataGrid
   - components:
     - layout_properties: {grid_position: 'KVWFPG,RWWKIB'}
@@ -52,9 +53,10 @@ components:
       name: issues_grid
       properties:
         columns:
-        - {data_key: column_1, id: JKSDUP, title: Column 1}
-        - {data_key: column_2, id: VJQQOR, title: Column 2}
-        - {data_key: column_3, id: OJLQEN, title: Column 3}
+        - {data_key: column_1, id: JKSDUP, title: Facility, width: '200'}
+        - {data_key: column_2, id: VJQQOR, title: Item, width: '200'}
+        - {data_key: column_3, id: OJLQEN, title: Status, width: '150'}
+        - {data_key: column_4, id: OKPMFE, title: Notes, width: '200'}
       type: DataGrid
     layout_properties: {grid_position: 'JEKEUE,CYVPFV'}
     name: issues_card

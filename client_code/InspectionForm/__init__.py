@@ -10,12 +10,20 @@ class InspectionForm(InspectionFormTemplate):
     self.init_components(**properties)
     self.inspection = inspection
 
+    # Pagination setup
+    self.current_page = 0
+    self.categories_list = []
+    self.all_responses = {}  # Store responses as user navigates
+
     # Display facility and inspection type
     self.facility_label.text = f"Facility: {inspection['facility']['name']}"
     self.inspection_type_label.text = f"Inspection Type: {inspection['inspection_type'].replace('_', ' ').title()}"
 
-    # Load checklist items
+    # Load and organize checklist items
     self.load_checklist()
+
+    # Show first page
+    self.show_page()
 
   def load_checklist(self):
     """Load checklist items based on inspection type"""
@@ -36,35 +44,73 @@ class InspectionForm(InspectionFormTemplate):
     for category in categories:
       categories[category].sort(key=lambda x: x['order'])
 
-    # Build the checklist UI
-    for category_name, items in sorted(categories.items()):
-      # Add category header
-      category_label = Label(
-        text=category_name.replace('_', ' ').title(),
-        bold=True,
-        font_size=16,
-        spacing_above="medium",
-        role="checklist-category"
-      )
-      self.checklist_panel.add_component(category_label)
+    # Convert to list for pagination (one category per page)
+    self.categories_list = sorted(categories.items())
 
-      # Add each checklist item
-      for template in items:
-        item_row = self.create_checklist_item(template)
-        self.checklist_panel.add_component(item_row)
+  def show_page(self):
+    """Display current page of checklist"""
+    # Clear existing components
+    self.checklist_panel.clear()
+
+    # Get current category
+    category_name, items = self.categories_list[self.current_page]
+
+    # Add category header
+    category_label = Label(
+      text=f"{category_name.replace('_', ' ').title()} ({self.current_page + 1} of {len(self.categories_list)})",
+      bold=True,
+      font_size=18,
+      spacing_above="small",
+      spacing_below="medium",
+      role="checklist-category"
+    )
+    self.checklist_panel.add_component(category_label)
+
+    # Add each checklist item for this category
+    for template in items:
+      item_row = self.create_checklist_item(template)
+      self.checklist_panel.add_component(item_row)
+
+    # Update navigation buttons
+    self.update_navigation_buttons()
+
+  def update_navigation_buttons(self):
+    """Update visibility and text of navigation buttons"""
+    # Back button - only show if not on first page
+    self.back_button.visible = self.current_page > 0
+
+    # Next/Submit button logic
+    if self.current_page < len(self.categories_list) - 1:
+      # Not on last page - show "Next"
+      self.submit_button.text = "Next ▶️"
+      self.submit_button.role = "primary-button"
+    else:
+      # On last page - show "Submit"
+      self.submit_button.text = "✅ Submit Inspection"
+      self.submit_button.role = "success-button"
+
+    # Update home button text
+    self.home_button.text = "🏠 Home"
+
+    # Update cancel button
+    self.cancel_button.text = "❌ Cancel"
+    self.cancel_button.role = "danger-button"
 
   def create_checklist_item(self, template):
     """Create a single checklist item row"""
-    # Create a flow panel to hold the item
-    item_panel = FlowPanel(spacing_above="small", spacing_below="small")
+    # Create column panel for vertical layout on mobile
+    item_panel = ColumnPanel(spacing_above="small", spacing_below="small")
+    item_panel.role = "checklist-item"
 
     # Item description
     description = Label(
       text=template['item_description'],
-      width=400
+      bold=False,
+      font_size=14
     )
 
     # Status dropdown
+    status_label = Label(text="Status:", font_size=12, bold=True, spacing_above="small")
     status_dropdown = DropDown(
       items=[
         ('Select Status', None),
@@ -72,99 +118,137 @@ class InspectionForm(InspectionFormTemplate):
         ('⚠️ Needs Attention', 'needs_attention'),
         ('🚨 Urgent', 'urgent')
       ],
-      width=150,
-      spacing_above="none",
-      spacing_below="none"
+      spacing_above="small"
     )
 
     # Notes textbox
-    notes_box = TextBox(
+    notes_label = Label(text="Notes (optional):", font_size=12, bold=True, spacing_above="small")
+    notes_box = TextArea(
       placeholder="Add notes...",
-      width=200,
-      spacing_above="none",
-      spacing_below="none"
+      height=80,
+      spacing_above="small"
     )
 
     # Photo upload
+    photo_label = Label(text="Photo (optional):", font_size=12, bold=True, spacing_above="small")
     photo_upload = FileLoader(
       text="📷 Upload Photo",
-      width=120,
-      spacing_above="none",
-      spacing_below="none"
+      spacing_above="small"
     )
 
-    # Store template reference in the components
+    # Store template reference
     status_dropdown.tag = template
     notes_box.tag = template
     photo_upload.tag = template
 
-    # Add components to row
+    # Restore previous values if user navigated back
+    template_id = template.get_id()
+    if template_id in self.all_responses:
+      saved = self.all_responses[template_id]
+      status_dropdown.selected_value = saved.get('status')
+      notes_box.text = saved.get('notes', '')
+
+    # Add components to panel
     item_panel.add_component(description)
+    item_panel.add_component(status_label)
     item_panel.add_component(status_dropdown)
+    item_panel.add_component(notes_label)
     item_panel.add_component(notes_box)
+    item_panel.add_component(photo_label)
     item_panel.add_component(photo_upload)
 
     return item_panel
 
-  def submit_button_click(self, **event_args):
-    """Save inspection and mark as complete"""
-
-    # Collect all the checklist responses
-    saved_count = 0
-
+  def save_current_page(self):
+    """Save responses from current page before navigating"""
     for component in self.checklist_panel.get_components():
-      if isinstance(component, FlowPanel):
-        # Find the dropdown, notes, and photo in this row
+      if isinstance(component, ColumnPanel) and hasattr(component, 'role') and component.role == "checklist-item":
+        # Find the dropdown, notes, and photo
         status_dropdown = None
         notes_box = None
         photo_upload = None
 
-        for child in component.get_components():
-          if isinstance(child, DropDown) and hasattr(child, 'tag'):
-            status_dropdown = child
-          elif isinstance(child, TextBox) and hasattr(child, 'tag'):
-            notes_box = child
-          elif isinstance(child, FileLoader) and hasattr(child, 'tag'):
-            photo_upload = child
+        for item in component.get_components():
+          if isinstance(item, DropDown) and hasattr(item, 'tag'):
+            status_dropdown = item
+          elif isinstance(item, TextArea) and hasattr(item, 'tag'):
+            notes_box = item
+          elif isinstance(item, FileLoader) and hasattr(item, 'tag'):
+            photo_upload = item
 
-        # Only save if status was selected
-        if status_dropdown and status_dropdown.selected_value:
+        # Save response
+        if status_dropdown and status_dropdown.tag:
           template = status_dropdown.tag
+          template_id = template.get_id()
 
-          # Get photo if uploaded
-          photo = photo_upload.file if photo_upload.file else None
+          self.all_responses[template_id] = {
+            'template': template,
+            'status': status_dropdown.selected_value,
+            'notes': notes_box.text if notes_box else '',
+            'photo': photo_upload.file if photo_upload and photo_upload.file else None
+          }
 
-          # Create inspection item record
-          app_tables.inspection_items.add_row(
-            inspection=self.inspection,
-            template_item=template,
-            status=status_dropdown.selected_value,
-            notes=notes_box.text or "",
-            photo=photo
-          )
-          saved_count += 1
+  @handle("submit_button", "click")
+  def submit_button_click(self, **event_args):
+    """Handle next page or final submit"""
+    # Save current page responses
+    self.save_current_page()
+
+    # Check if we're on the last page
+    if self.current_page < len(self.categories_list) - 1:
+      # Go to next page
+      self.current_page += 1
+      self.show_page()
+    else:
+      # Final submit - save all responses to database
+      self.save_inspection()
+
+  def save_inspection(self):
+    """Save all inspection items to database"""
+    saved_count = 0
+
+    for template_id, response in self.all_responses.items():
+      if response['status']:  # Only save if status was selected
+        app_tables.inspection_items.add_row(
+          inspection=self.inspection,
+          template_item=response['template'],
+          status=response['status'],
+          notes=response['notes'] or "",
+          photo=response['photo']
+        )
+        saved_count += 1
 
     # Mark inspection as complete
     self.inspection['completed'] = True
 
     # Show confirmation
-    alert(f"Inspection saved! {saved_count} items recorded.")
+    alert(f"Inspection completed! {saved_count} items recorded.")
 
     # Go back to start form
     open_form('StartInspectionForm')
 
+  @handle("back_button", "click")
   def back_button_click(self, **event_args):
-    """Go back to start inspection"""
-    open_form('StartInspectionForm')
+    """Go to previous page"""
+    # Save current page first
+    self.save_current_page()
 
+    # Go back
+    if self.current_page > 0:
+      self.current_page -= 1
+      self.show_page()
+
+  @handle("home_button", "click")
   def home_button_click(self, **event_args):
     """Go to home"""
-    open_form('HomeForm')
+    if confirm("Exit inspection? Any unsaved progress will be lost."):
+      self.inspection.delete()
+      open_form('HomeForm')
 
+  @handle("cancel_button", "click")
   def cancel_button_click(self, **event_args):
     """Cancel inspection and go back"""
-    # Ask for confirmation
-    if confirm("Are you sure you want to cancel this inspection? Any progress will be lost."):
+    if confirm("Are you sure you want to cancel this inspection? All progress will be lost."):
       # Delete the incomplete inspection record
       self.inspection.delete()
 

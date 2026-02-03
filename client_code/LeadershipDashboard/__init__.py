@@ -10,7 +10,7 @@ class LeadershipDashboard(LeadershipDashboardTemplate):
     self.init_components(**properties)
 
     # Setup facility filter
-    facilities = app_tables.facilities.search()
+    facilities = list(app_tables.facilities.search())
     self.facility_filter.items = [('All Facilities', None)] + [(f['name'], f) for f in facilities]
     self.facility_filter.selected_value = None
 
@@ -36,8 +36,20 @@ class LeadershipDashboard(LeadershipDashboardTemplate):
     if facility_filter:
       inspections = [i for i in inspections if i['facility'] == facility_filter]
 
-      # Set inspections repeating panel
-    self.inspections_repeating.items = inspections
+      # Filter out deleted records
+    valid_inspections = []
+    for insp in inspections:
+      try:
+        # Test if record is valid
+        _ = insp['facility']['name']
+        valid_inspections.append(insp)
+      except:
+        pass
+
+        # Set inspections repeating panel
+    self.inspections_repeating.items = valid_inspections
+
+    print(f"Loaded {len(valid_inspections)} inspections")  # Debug
 
     # Get items needing attention
     all_items = list(app_tables.inspection_items.search())
@@ -48,6 +60,7 @@ class LeadershipDashboard(LeadershipDashboardTemplate):
       try:
         # Test if the linked records still exist
         _ = item['inspection']['facility']['name']
+        _ = item['template_item']['item_description']
         valid_items.append(item)
       except:
         # Skip items with deleted parent records
@@ -68,17 +81,16 @@ class LeadershipDashboard(LeadershipDashboardTemplate):
       # Set issues repeating panel
     self.issues_repeating.items = valid_items
 
-  @handle("refresh_button", "click")
+    print(f"Loaded {len(valid_items)} issues")  # Debug
+
   def refresh_button_click(self, **event_args):
     """Refresh data when button clicked"""
     self.load_data()
 
-  @handle("home_button", "click")
   def home_button_click(self, **event_args):
     """Go to home"""
     open_form('HomeForm')
 
-  @handle("new_inspection_button", "click")
   def new_inspection_button_click(self, **event_args):
     """Go to start inspection"""
     open_form('StartInspectionForm')

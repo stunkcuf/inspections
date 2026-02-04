@@ -53,6 +53,6 @@ components:
   properties: {text: UMCHS Facility Maintenance System}
   type: Label
 container:
-  properties: {html: '@theme:standard-page.html'}
+  properties: {html: '@theme:standard-page.html', visible: true}
   type: HtmlTemplate
 is_package: true

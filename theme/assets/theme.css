@@ -17,6 +17,16 @@ body {
   background-color: var(--light-bg);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   color: var(--text-dark);
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+/* Ensure main content area doesn't hide buttons */
+main, .anvil-form-container, .anvil-component, .anvil-role-card {
+  overflow: visible !important;
+  overflow-y: auto !important;
+  min-height: auto !important;
 }
 
 /* Card styling */
@@ -29,66 +39,86 @@ body {
   border: 1px solid var(--border-color);
 }
 
-/* Button styling */
-.anvil-component.anvil-button {
+/* === BUTTON FIXES – Make sure buttons are always clickable & visible === */
+.anvil-component.anvil-button,
+button,
+input[type="button"],
+input[type="submit"] {
   border-radius: 8px;
   padding: 12px 24px;
   font-weight: 600;
   border: none;
   transition: all 0.2s;
-  font-size: 14px;
+  font-size: 16px;               /* Slightly larger for touch */
   cursor: pointer;
+  pointer-events: auto !important;
+  user-select: auto !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  z-index: 10 !important;        /* Above most overlapping elements */
+  touch-action: manipulation;    /* Better mobile touch */
+  -webkit-tap-highlight-color: transparent;
 }
 
+.anvil-component.anvil-button:focus,
+.anvil-component.anvil-button:active {
+  outline: 3px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+/* Primary button */
 .anvil-role-primary-button {
   background-color: var(--primary-color);
   color: white;
 }
-
-.anvil-role-primary-button:hover {
+.anvil-role-primary-button:hover,
+.anvil-role-primary-button:focus {
   background-color: var(--primary-dark);
   transform: translateY(-1px);
   box-shadow: 0 4px 6px rgba(37, 99, 235, 0.3);
 }
 
+/* Success button */
 .anvil-role-success-button {
   background-color: var(--success-color);
   color: white;
 }
-
-.anvil-role-success-button:hover {
+.anvil-role-success-button:hover,
+.anvil-role-success-button:focus {
   background-color: #059669;
   transform: translateY(-1px);
 }
 
+/* Warning button */
 .anvil-role-warning-button {
   background-color: var(--warning-color);
   color: white;
 }
-
-.anvil-role-warning-button:hover {
+.anvil-role-warning-button:hover,
+.anvil-role-warning-button:focus {
   background-color: #d97706;
   transform: translateY(-1px);
 }
 
+/* Danger button */
 .anvil-role-danger-button {
   background-color: var(--danger-color);
   color: white;
 }
-
-.anvil-role-danger-button:hover {
+.anvil-role-danger-button:hover,
+.anvil-role-danger-button:focus {
   background-color: #dc2626;
   transform: translateY(-1px);
 }
 
-/* Secondary/outline buttons */
+/* Secondary/outline button */
 .anvil-role-secondary-button {
   background-color: transparent;
   color: var(--primary-color);
   border: 2px solid var(--primary-color);
 }
-
-.anvil-role-secondary-button:hover {
+.anvil-role-secondary-button:hover,
+.anvil-role-secondary-button:focus {
   background-color: var(--primary-color);
   color: white;
 }
@@ -125,6 +155,7 @@ body {
   font-size: 14px;
   transition: all 0.2s;
   background-color: white;
+  width: 100%;
 }
 
 .anvil-component.anvil-textbox:focus,
@@ -283,7 +314,7 @@ body {
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
-/* Mobile responsive */
+/* Mobile responsive – ensure buttons are large & full-width */
 @media (max-width: 768px) {
   .anvil-role-card {
     padding: 16px;
@@ -299,11 +330,14 @@ body {
     font-size: 14px;
   }
 
+  /* Force full-width buttons on mobile */
   .anvil-component.anvil-button {
-    width: 100%;
-    margin-bottom: 8px;
-    padding: 14px 20px;
-    font-size: 15px;
+    width: 100% !important;
+    min-height: 56px !important;      /* Good touch target size */
+    margin-bottom: 12px !important;
+    padding: 16px 20px !important;
+    font-size: 18px !important;
+    border-radius: 12px !important;
   }
 
   .anvil-role-nav-bar {
@@ -319,11 +353,11 @@ body {
     padding: 10px 14px;
   }
 
-  /* Make form inputs full width on mobile */
+  /* Full width inputs */
   .anvil-component.anvil-textbox,
   .anvil-component.anvil-dropdown,
   .anvil-component.anvil-textarea {
-    width: 100%;
+    width: 100% !important;
   }
 }
 

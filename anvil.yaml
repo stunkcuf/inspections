@@ -1,5 +1,10 @@
 allow_embedding: false
 db_schema:
+  assigned_inspections:
+    client: none
+    columns: []
+    server: full
+    title: assigned_inspections
   facilities:
     client: full
     columns:

@@ -8,6 +8,10 @@ components:
   name: home_button
   properties: {text: Home}
   type: Button
+- layout_properties: {grid_position: 'BBJKMM,DPONIN'}
+  name: assign_button
+  properties: {text: Assign New Task}
+  type: Button
 - event_bindings: {}
   layout_properties: {grid_position: 'BBJKMM,OOXGYK'}
   name: new_inspection_button

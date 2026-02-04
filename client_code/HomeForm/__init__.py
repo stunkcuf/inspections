@@ -1,6 +1,7 @@
 from ._anvil_designer import HomeFormTemplate
 from anvil import *
 import anvil.users
+import anvil.server
 
 class HomeForm(HomeFormTemplate):
   def __init__(self, **properties):
@@ -10,11 +11,8 @@ class HomeForm(HomeFormTemplate):
     self.user = anvil.users.get_user()
 
     if not self.user:
-      # Show login form
       anvil.users.login_with_form()
       self.user = anvil.users.get_user()
-
-      # If still no user (they cancelled), show message
       if not self.user:
         self.welcome_label.text = "Please log in to continue"
         self.inspection_button.visible = False
@@ -22,45 +20,33 @@ class HomeForm(HomeFormTemplate):
         self.logout_button.visible = False
         return
 
-    # User is logged in
     self.welcome_label.text = f"Welcome, {self.user['email']}!"
     self.logout_button.visible = True
 
-  @handle("inspection_button", "click")
+    # Show pending assigned inspections as a notification
+    pending = anvil.server.call('get_pending_assignments', self.user)
+    if pending:
+      urgent = [t for t in pending if t['inspection_type'].startswith(('monthly', 'seasonal'))]
+      regular = [t for t in pending if t not in urgent]
+
+      msg = "Pending Inspections:\n\n"
+      if urgent:
+        msg += "High priority (monthly/seasonal – must be done):\n"
+        for t in urgent:
+          msg += f"• {t['facility']['name']} – {t['inspection_type'].replace('_', ' ').title()} – due {t['due_date']}\n"
+      if regular:
+        msg += "Regular (weekly – do if you're on site):\n"
+        for t in regular:
+          msg += f"• {t['facility']['name']} – {t['inspection_type'].replace('_', ' ').title()} – due {t['due_date']}\n"
+
+      Notification(msg, timeout=15000, style="warning", title="Tasks Waiting For You").show()
+
   def inspection_button_click(self, **event_args):
-    """Navigate to start inspection"""
     open_form('StartInspectionForm')
 
-  @handle("dashboard_button", "click")
   def dashboard_button_click(self, **event_args):
-    """Navigate to dashboard"""
     open_form('LeadershipDashboard')
 
-  @handle("logout_button", "click")
   def logout_button_click(self, **event_args):
-    """Logout and return to home"""
     anvil.users.logout()
     open_form('HomeForm')
-
-  @handle("button_update_types_clic", "click")
-  def button_update_types_clic_click(self, **event_args):
-    """Update facility types"""
-    result = anvil.server.call('update_facility_types')
-    alert(result)
-
-  @handle("populate_all_button", "click")
-  def populate_all_button_click(self, **event_args):
-    """Populate all templates"""
-    # Populate weekly
-    result1 = anvil.server.call('populate_weekly_comprehensive')
-    print(result1)
-
-    # Populate monthly
-    result2 = anvil.server.call('populate_monthly_comprehensive')
-    print(result2)
-
-    # Populate seasonal (includes summer, fall, winter, spring)
-    result3 = anvil.server.call('populate_seasonal_comprehensive')
-    print(result3)
-
-    alert("All templates populated!")

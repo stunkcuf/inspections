@@ -1,3 +1,55 @@
-components: []
+components:
+- layout_properties: {grid_position: 'WTNCQO,ISGWEO'}
+  name: label_1
+  properties: {text: Assign New Inspection Task}
+  type: Label
+- layout_properties: {grid_position: 'FEPWHY,XLJFWW'}
+  name: label_2
+  properties: {text: Assign to User}
+  type: Label
+- layout_properties: {grid_position: 'FEPWHY,KACCLQ'}
+  name: users_dropdown
+  properties: {}
+  type: DropDown
+- layout_properties: {grid_position: 'FEPWHY,JQIDTL'}
+  name: label_4
+  properties: {text: 'Inspection Type:'}
+  type: Label
+- layout_properties: {grid_position: 'FEPWHY,NFBJMQ'}
+  name: inspection_type_dropdown
+  properties: {}
+  type: DropDown
+- layout_properties: {grid_position: 'IFDWOZ,VCTCSI'}
+  name: label_3
+  properties: {text: 'Facility:'}
+  type: Label
+- layout_properties: {grid_position: 'IFDWOZ,DTDFBM'}
+  name: facility_dropdown
+  properties: {}
+  type: DropDown
+- layout_properties: {grid_position: 'IFDWOZ,AFZLIS'}
+  name: label_5
+  properties: {text: 'Due Date:'}
+  type: Label
+- layout_properties: {grid_position: 'IFDWOZ,UZHMEP'}
+  name: due_date_picker
+  properties: {}
+  type: DatePicker
+- layout_properties: {grid_position: 'TSAMPE,SCXEEV'}
+  name: label_6
+  properties: {text: 'Notes / Special Instructions:'}
+  type: Label
+- layout_properties: {grid_position: 'EVSQLD,WJNVKL'}
+  name: notes_area
+  properties: {}
+  type: TextBox
+- layout_properties: {grid_position: 'TWGZFN,XDMPES'}
+  name: cancel_button
+  properties: {text: Cancel}
+  type: Button
+- layout_properties: {grid_position: 'TWGZFN,HNRQFX'}
+  name: assign_button
+  properties: {text: Assign Task}
+  type: Button
 container: {type: ColumnPanel}
 is_package: true

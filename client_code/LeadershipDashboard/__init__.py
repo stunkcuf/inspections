@@ -9,12 +9,10 @@ class LeadershipDashboard(LeadershipDashboardTemplate):
   def __init__(self, **properties):
     self.init_components(**properties)
 
-    # Facility filter
     facilities = list(app_tables.facilities.search())
     self.facility_filter.items = [('All Facilities', None)] + [(f['name'], f) for f in facilities]
     self.facility_filter.selected_value = None
 
-    # Status filter
     self.status_filter.items = [
       ('All Items', None),
       ('Urgent Only', 'urgent'),
@@ -23,10 +21,9 @@ class LeadershipDashboard(LeadershipDashboardTemplate):
     ]
     self.status_filter.selected_value = None
 
-    # Show "Assign Task" button only to admins
     current_user = anvil.users.get_user()
     if current_user and current_user['role'] == 'admin':
-      self.assign_button.visible = True  # Make sure you have this button in the designer
+      self.assign_button.visible = True
 
     self.load_data()
 

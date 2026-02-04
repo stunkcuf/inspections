@@ -2,7 +2,34 @@ allow_embedding: false
 db_schema:
   assigned_inspections:
     client: none
-    columns: []
+    columns:
+    - admin_ui: {order: 0, width: 200}
+      name: user
+      target: users
+      type: link_single
+    - admin_ui: {order: 1, width: 200}
+      name: facility
+      target: facilities
+      type: link_single
+    - admin_ui: {order: 2, width: 200}
+      name: inspection_type
+      type: string
+    - admin_ui: {order: 3, width: 200}
+      name: due_date
+      type: date
+    - admin_ui: {order: 4, width: 200}
+      name: assigned_by
+      target: users
+      type: link_single
+    - admin_ui: {order: 5, width: 200}
+      name: assigned_at
+      type: datetime
+    - admin_ui: {order: 6, width: 200}
+      name: notes
+      type: string
+    - admin_ui: {order: 7, width: 200}
+      name: completed
+      type: bool
     server: full
     title: assigned_inspections
   facilities:

@@ -7,7 +7,6 @@ class HomeForm(HomeFormTemplate):
   def __init__(self, **properties):
     self.init_components(**properties)
 
-    # Check if user is logged in
     self.user = anvil.users.get_user()
 
     if not self.user:
@@ -23,7 +22,7 @@ class HomeForm(HomeFormTemplate):
     self.welcome_label.text = f"Welcome, {self.user['email']}!"
     self.logout_button.visible = True
 
-    # Show pending assigned inspections as a notification
+    # Show pending assignments
     pending = anvil.server.call('get_pending_assignments', self.user)
     if pending:
       urgent = [t for t in pending if t['inspection_type'].startswith(('monthly', 'seasonal'))]
@@ -39,7 +38,7 @@ class HomeForm(HomeFormTemplate):
         for t in regular:
           msg += f"• {t['facility']['name']} – {t['inspection_type'].replace('_', ' ').title()} – due {t['due_date']}\n"
 
-      Notification(msg, timeout=15000, style="warning", title="Tasks Waiting For You").show()
+      Notification(msg, timeout=15000, style="warning", title="Tasks Waiting").show()
 
   def inspection_button_click(self, **event_args):
     open_form('StartInspectionForm')

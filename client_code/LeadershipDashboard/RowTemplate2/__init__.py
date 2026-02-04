@@ -13,7 +13,6 @@ class RowTemplate2(RowTemplate2Template):
     if hasattr(self, 'resolve_button'):
       self.resolve_button.visible = is_admin
 
-      # Show photo button only if admin and photo might exist
     if hasattr(self, 'view_photos_button'):
       self.view_photos_button.visible = is_admin
 

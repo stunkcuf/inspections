@@ -30,6 +30,9 @@ db_schema:
     - admin_ui: {order: 7, width: 200}
       name: completed
       type: bool
+    - admin_ui: {order: 8, width: 200}
+      name: status
+      type: string
     server: full
     title: assigned_inspections
   facilities:

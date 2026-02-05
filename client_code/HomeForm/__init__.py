@@ -9,7 +9,6 @@ class HomeForm(HomeFormTemplate):
 
     # Get current user or force login
     self.user = anvil.users.get_user()
-
     if not self.user:
       anvil.users.login_with_form()
       self.user = anvil.users.get_user()
@@ -20,42 +19,50 @@ class HomeForm(HomeFormTemplate):
         self.logout_button.visible = False
         return
 
-        # Show welcome message and logout button
+    # User is logged in
     self.welcome_label.text = f"Welcome, {self.user['email']}!"
     self.logout_button.visible = True
 
-    # Check for and display pending inspection assignments
-    pending = anvil.server.call('get_pending_assignments', self.user)
-    if pending:
-      urgent = [t for t in pending if t['inspection_type'].startswith(('monthly', 'seasonal'))]
-      regular = [t for t in pending if t not in urgent]
+    # Show pending assignments notification
+    try:
+      pending = anvil.server.call('get_my_assignments', self.user)
 
-      msg = "Pending Inspections:\n\n"
+      # Filter to only pending and overdue
+      pending = [p for p in pending if p['status'] in ['pending', 'overdue']]
 
-      if urgent:
-        msg += "High priority (monthly/seasonal – must be completed):\n"
-        for t in urgent:
-          msg += f"• {t['facility']['name']} – {t['inspection_type'].replace('_', ' ').title()} – due {t['due_date']}\n"
-        msg += "\n"
+      if pending:
+        urgent = [t for t in pending if t['inspection_type'].startswith(('monthly', 'seasonal'))]
+        regular = [t for t in pending if t not in urgent]
 
-      if regular:
-        msg += "Regular (weekly – do if you're already on site):\n"
-        for t in regular:
-          msg += f"• {t['facility']['name']} – {t['inspection_type'].replace('_', ' ').title()} – due {t['due_date']}\n"
+        msg = "Pending Inspections:\n\n"
+        if urgent:
+          msg += "High priority (monthly/seasonal – must be completed):\n"
+          for t in urgent:
+            msg += f"• {t['facility']['name']} – {t['inspection_type'].replace('_', ' ').title()} – due {t['due_date']}\n"
+          msg += "\n"
+        if regular:
+          msg += "Regular (weekly – do if you're already on site):\n"
+          for t in regular:
+            msg += f"• {t['facility']['name']} – {t['inspection_type'].replace('_', ' ').title()} – due {t['due_date']}\n"
 
-      Notification(
-        msg,
-        timeout=20000,  # long enough to read
-        style="warning",
-        title="Action Required – Pending Tasks"
-      ).show()
+        Notification(
+          msg,
+          timeout=20,
+          style="warning",
+          title="Action Required – Pending Tasks"
+        ).show()
+    except Exception as e:
+      print(f"Error loading assignments: {e}")
 
+  @handle("inspection_button", "click")
   def inspection_button_click(self, **event_args):
     open_form('StartInspectionForm')
 
+  @handle("dashboard_button", "click")
   def dashboard_button_click(self, **event_args):
     open_form('LeadershipDashboard')
 
+  @handle("logout_button", "click")
   def logout_button_click(self, **event_args):
     anvil.users.logout()
     open_form('HomeForm')

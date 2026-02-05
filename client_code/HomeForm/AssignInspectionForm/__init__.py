@@ -7,17 +7,29 @@ class AssignInspectionForm(AssignInspectionFormTemplate):
   def __init__(self, **properties):
     self.init_components(**properties)
 
+    # Check if user is admin
     current_user = anvil.users.get_user()
-    if not current_user or current_user['role'] != 'admin':
+    is_admin = False
+
+    if current_user:
+      try:
+        is_admin = current_user['role'] == 'admin'
+      except:
+        is_admin = False
+
+    if not current_user or not is_admin:
       alert("Only admins can assign tasks")
       open_form('LeadershipDashboard')
       return
 
-    self.users_dropdown.items = [(u['email'], u) for u in anvil.users.search()]
+    # Load users dropdown
+    self.users_dropdown.items = anvil.server.call('get_all_users')
 
+    # Load facilities dropdown
     facilities = anvil.server.call('get_all_facilities')
     self.facility_dropdown.items = [(f['name'], f) for f in facilities]
 
+    # Set inspection types
     self.inspection_type_dropdown.items = [
       ('Weekly Walkthrough', 'weekly'),
       ('Monthly Inspection', 'monthly'),
@@ -27,6 +39,7 @@ class AssignInspectionForm(AssignInspectionFormTemplate):
       ('Seasonal - Spring', 'seasonal_spring')
     ]
 
+  @handle("assign_button", "click")
   def assign_button_click(self, **event_args):
     if not all([
       self.users_dropdown.selected_value,
@@ -46,10 +59,11 @@ class AssignInspectionForm(AssignInspectionFormTemplate):
         self.due_date_picker.date,
         self.notes_area.text
       )
-      Notification("Inspection task assigned successfully", style="success", timeout=4000).show()
+      Notification("Inspection task assigned successfully", style="success", timeout=4).show()
       open_form('LeadershipDashboard')
     except Exception as e:
       alert(f"Error assigning task: {str(e)}")
 
+  @handle("cancel_button", "click")
   def cancel_button_click(self, **event_args):
     open_form('LeadershipDashboard')

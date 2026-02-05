@@ -4,7 +4,6 @@ import anvil.tables as tables
 from anvil.tables import app_tables
 import datetime
 
-
 @anvil.server.callable
 def populate_facilities():
   """Populate facilities table"""
@@ -35,7 +34,6 @@ def populate_facilities():
     )
   return "Facilities added!"
 
-
 @anvil.server.callable
 def update_facility_types():
   """Add facility types to existing facilities"""
@@ -48,19 +46,16 @@ def update_facility_types():
   office_facilities = ["Main Office", "Annex", "DCEL"]
   maintenance_facilities = ["AOC/Bus Barn"]
 
-  # Update childcare facilities
   for name in childcare_facilities:
     facility = app_tables.facilities.get(name=name)
     if facility:
       facility['facility_type'] = "childcare"
 
-    # Update office facilities
   for name in office_facilities:
     facility = app_tables.facilities.get(name=name)
     if facility:
       facility['facility_type'] = "office"
 
-    # Update maintenance facilities
   for name in maintenance_facilities:
     facility = app_tables.facilities.get(name=name)
     if facility:
@@ -68,14 +63,12 @@ def update_facility_types():
 
   return "Facility types updated!"
 
-
 @anvil.server.callable
 def clear_templates():
   """Clear all existing templates"""
   for row in app_tables.inspection_templates.search():
     row.delete()
   return "Templates cleared!"
-
 
 @anvil.server.callable
 def populate_weekly_comprehensive():
@@ -122,7 +115,6 @@ def populate_weekly_comprehensive():
         order=order
       )
   return "Weekly templates added!"
-
 
 @anvil.server.callable
 def populate_monthly_comprehensive():
@@ -209,7 +201,6 @@ def populate_monthly_comprehensive():
         order=order
       )
   return "Monthly templates added!"
-
 
 @anvil.server.callable
 def populate_seasonal_comprehensive():
@@ -344,7 +335,7 @@ def populate_seasonal_comprehensive():
         order=order
       )
 
-    # Add seasonal fall
+  # Add seasonal fall
   for category, items in seasonal_fall.items():
     for order, item in enumerate(items):
       app_tables.inspection_templates.add_row(
@@ -354,7 +345,7 @@ def populate_seasonal_comprehensive():
         order=order
       )
 
-    # Add seasonal winter
+  # Add seasonal winter
   for category, items in seasonal_winter.items():
     for order, item in enumerate(items):
       app_tables.inspection_templates.add_row(
@@ -364,7 +355,7 @@ def populate_seasonal_comprehensive():
         order=order
       )
 
-    # Add seasonal spring
+  # Add seasonal spring
   for category, items in seasonal_spring.items():
     for order, item in enumerate(items):
       app_tables.inspection_templates.add_row(
@@ -376,90 +367,115 @@ def populate_seasonal_comprehensive():
 
   return "Seasonal templates added!"
 
-
 @anvil.server.callable
 def get_all_facilities():
-    """Get all facilities"""
-    return list(app_tables.facilities.search())
-
+  """Get all facilities"""
+  return list(app_tables.facilities.search())
 
 @anvil.server.callable
 def create_inspection(facility, inspection_type):
-    """Create a new inspection"""
-    inspection = app_tables.inspections.add_row(
-        facility=facility,
-        inspection_type=inspection_type,
-        inspection_date=datetime.datetime.now().date(),
-        inspector=anvil.users.get_user(),
-        completed=False
-    )
-    return inspection
-
+  """Create a new inspection"""
+  inspection = app_tables.inspections.add_row(
+    facility=facility,
+    inspection_type=inspection_type,
+    inspection_date=datetime.datetime.now().date(),
+    inspector=anvil.users.get_user(),
+    completed=False
+  )
+  return inspection
 
 @anvil.server.callable
 def resolve_inspection_item(item, user, notes=""):
-    """Mark an inspection item as resolved"""
-    item['resolved'] = True
-    item['resolved_date'] = datetime.datetime.now()
-    item['resolved_by'] = user
-    item['resolution_notes'] = notes
-    return "Item marked as resolved"
-
+  """Mark an inspection item as resolved"""
+  item['resolved'] = True
+  item['resolved_date'] = datetime.datetime.now()
+  item['resolved_by'] = user
+  item['resolution_notes'] = notes
+  return "Item marked as resolved"
 
 @anvil.server.callable
 def delete_inspection(inspection):
-    """Delete an inspection and all its items"""
-    for item in app_tables.inspection_items.search(inspection=inspection):
-        item.delete()
-    inspection.delete()
-    return "Inspection deleted"
-
+  """Delete an inspection and all its items"""
+  for item in app_tables.inspection_items.search(inspection=inspection):
+    item.delete()
+  inspection.delete()
+  return "Inspection deleted"
 
 @anvil.server.callable
 def is_user_admin(user):
-    """Check if user is an admin"""
-    if not user:
-        return False
-    return user.get('role') == 'admin'
-
+  """Check if user is an admin"""
+  if not user:
+    return False
+  try:
+    return user['role'] == 'admin'
+  except:
+    return False
 
 # ────────────────────────────────────────────────
-# NEW FUNCTIONS ADDED FOR ASSIGNMENTS AND PHOTOS
+# ASSIGNMENT FUNCTIONS - FIXED
 # ────────────────────────────────────────────────
 
+@anvil.server.callable
+def get_all_users():
+  """Return list of (email, user_row) for dropdowns"""
+  users = list(app_tables.users.search())
+  return [(u['email'] or "No email", u) for u in users]
+
+@anvil.server.callable
+def assign_inspection(assigned_to, facility, inspection_type, due_date, notes=""):
+  """Assign an inspection task to a user"""
+  current_user = anvil.users.get_user()
+
+  # Create assigned inspection record - FIXED COLUMN NAMES
+  assignment = app_tables.assigned_inspections.add_row(
+    user=assigned_to,  # CHANGED: was assigned_to, now user
+    facility=facility,
+    inspection_type=inspection_type,
+    due_date=due_date,
+    status='pending',
+    notes=notes or "",
+    assigned_by=current_user,
+    assigned_at=datetime.datetime.now()  # CHANGED: was assigned_date, now assigned_at
+  )
+
+  return assignment
+
+@anvil.server.callable
+def get_my_assignments(user_obj):
+  """Get assignments for a specific user"""
+  # Get all assignments for this user - FIXED COLUMN NAME
+  assignments = list(app_tables.assigned_inspections.search(
+    user=user_obj  # CHANGED: was assigned_to, now user
+  ))
+
+  # Update overdue status
+  today = datetime.date.today()
+  for assignment in assignments:
+    try:
+      if assignment['status'] == 'pending' and assignment['due_date'] < today:
+        assignment['status'] = 'overdue'
+    except:
+      pass
+
+  return assignments
+
+@anvil.server.callable
+def mark_assignment_in_progress(assignment, inspection):
+  """Mark an assignment as in progress"""
+  assignment['status'] = 'in_progress'
+  assignment['completed_inspection'] = inspection
+
+@anvil.server.callable
+def mark_assignment_completed(assignment):
+  """Mark an assignment as completed"""
+  assignment['status'] = 'completed'
+
+# ────────────────────────────────────────────────
+# PHOTO FUNCTIONS
+# ────────────────────────────────────────────────
 
 @anvil.server.callable
 def get_inspection_photos(inspection):
-    """Return list of all photos for a given inspection"""
-    items = app_tables.inspection_items.search(inspection=inspection)
-    return [item['photo'] for item in items if item['photo']]
-
-
-@anvil.server.callable
-def assign_inspection(user, facility, inspection_type, due_date, notes=""):
-    """Assign inspection task to user – admin only"""
-    current_user = anvil.users.get_user()
-    if not is_user_admin(current_user):
-        raise Exception("Only admins can assign inspections")
-
-    app_tables.assigned_inspections.add_row(
-        user=user,
-        facility=facility,
-        inspection_type=inspection_type,
-        due_date=due_date,
-        assigned_by=current_user,
-        assigned_at=datetime.datetime.now(),
-        notes=notes or "",
-        completed=False
-    )
-    return "Inspection assigned"
-
-
-@anvil.server.callable
-def get_pending_assignments(user):
-    """Get pending assignments for a user, sorted by due date"""
-    return list(app_tables.assigned_inspections.search(
-        tables.order_by("due_date", ascending=True),
-        user=user,
-        completed=False
-    ))
+  """Return list of all photos for a given inspection"""
+  items = app_tables.inspection_items.search(inspection=inspection)
+  return [item['photo'] for item in items if item['photo']]

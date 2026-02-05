@@ -5,6 +5,7 @@ import anvil.server
 import anvil.tables as tables
 from anvil.tables import app_tables
 
+
 class LeadershipDashboard(LeadershipDashboardTemplate):
   def __init__(self, **properties):
     self.init_components(**properties)
@@ -36,8 +37,8 @@ class LeadershipDashboard(LeadershipDashboardTemplate):
     self.inspections_repeating.items = valid_inspections
 
     all_items = list(app_tables.inspection_items.search())
-    valid_items = [item for item in all_items 
-                   if item['inspection'] and item['inspection']['facility'] 
+    valid_items = [item for item in all_items
+                   if item['inspection'] and item['inspection']['facility']
                    and item['template_item'] and not item['resolved']]
 
     if self.facility_filter.selected_value:
@@ -51,14 +52,18 @@ class LeadershipDashboard(LeadershipDashboardTemplate):
 
     self.issues_repeating.items = valid_items
 
+  @handle("refresh_button", "click")
   def refresh_button_click(self, **event_args):
     self.load_data()
 
+  @handle("home_button", "click")
   def home_button_click(self, **event_args):
     open_form('HomeForm')
 
+  @handle("new_inspection_button", "click")
   def new_inspection_button_click(self, **event_args):
     open_form('StartInspectionForm')
 
+  @handle("assign_button", "click")
   def assign_button_click(self, **event_args):
-    open_form('AssignInspectionForm')
+    open_form('HomeForm.AssignInspectionForm')

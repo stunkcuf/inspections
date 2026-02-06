@@ -62,6 +62,7 @@ components:
         - {data_key: column_2, expand: false, id: VJQQOR, title: Item, width: 156}
         - {data_key: column_3, expand: false, id: OJLQEN, title: Status, width: 112}
         - {data_key: column_4, id: OKPMFE, title: Notes, width: '200'}
+        - {data_key: photo_image, id: EBLKBK, title: Image}
         - {data_key: Resolve_issues, id: RZQGBQ, title: Resolve Issue}
       type: DataGrid
     layout_properties: {grid_position: 'JEKEUE,CYVPFV'}

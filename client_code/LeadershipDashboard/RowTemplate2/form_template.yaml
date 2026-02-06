@@ -20,5 +20,9 @@ components:
   name: resolve_button
   properties: {text: ✅ Resolve}
   type: Button
+- layout_properties: {column: EBLKBK}
+  name: photo_image
+  properties: {}
+  type: Image
 container: {type: DataRowPanel}
 is_package: true

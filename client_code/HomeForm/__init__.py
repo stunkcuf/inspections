@@ -23,6 +23,18 @@ class HomeForm(HomeFormTemplate):
     self.welcome_label.text = f"Welcome, {self.user['email']}!"
     self.logout_button.visible = True
 
+    # Check if user is admin and show/hide admin buttons
+    is_admin = False
+    if self.user:
+      try:
+        is_admin = self.user['role'] == 'admin'
+      except:
+        is_admin = False
+
+    # Show/hide fleet management button for admin only
+    if hasattr(self, 'fleet_management_button'):
+      self.fleet_management_button.visible = is_admin
+
     # Show pending assignments notification
     try:
       pending = anvil.server.call('get_my_assignments', self.user)
@@ -66,3 +78,9 @@ class HomeForm(HomeFormTemplate):
   def logout_button_click(self, **event_args):
     anvil.users.logout()
     open_form('HomeForm')
+
+  @handle("fleet_management_button", "click")
+  def fleet_management_button_click(self, **event_args):
+    """Open Fleet Management app in new tab (admin only)"""
+    import anvil.js
+    anvil.js.window.open('https://narrow-infamous-bee-eater.anvil.app', '_blank')

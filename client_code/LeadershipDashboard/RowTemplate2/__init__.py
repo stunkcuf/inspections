@@ -59,7 +59,7 @@ class RowTemplate2(RowTemplate2Template):
 
   @handle("resolve_button", "click")
   def resolve_button_click(self, **event_args):
-    """Mark this item as resolved"""
+    """Mark this item as resolved - REQUIRES ticket number or reason"""
     # Get current user
     user = anvil.users.get_user()
 
@@ -67,23 +67,42 @@ class RowTemplate2(RowTemplate2Template):
       alert("You must be logged in to resolve items")
       return
 
-    # Ask for confirmation and resolution notes
-    notes_box = TextBox(placeholder="Enter resolution notes (e.g., 'Work order #1234 created')", width=400)
+    # Create custom form for ticket number/reason
+    ticket_label = Label(text="Ticket # or Resolution Reason (REQUIRED):", bold=True)
+    ticket_box = TextBox(
+      placeholder="Enter Work Order/Ticket # or resolution details",
+      width=400
+    )
 
+    # Create container panel
+    content_panel = ColumnPanel()
+    content_panel.add_component(ticket_label)
+    content_panel.add_component(ticket_box)
+
+    # Show in custom alert
     result = alert(
-      content=notes_box,
-      title="Resolve Issue - Add Notes",
-      buttons=[("Cancel", False), ("Resolve", True)]
+      content=content_panel,
+      title="Resolve Issue",
+      buttons=[("Cancel", False), ("✅ Resolve", True)]
     )
 
     if result:
-      # Get the notes text
-      resolution_notes = notes_box.text or "Resolved without notes"
+      # Get the ticket number/reason
+      resolution_notes = ticket_box.text.strip()
 
-      # Mark as resolved
-      anvil.server.call('resolve_inspection_item', self.item, user, resolution_notes)
+      # Validate that something was entered
+      if not resolution_notes:
+        alert("You must enter a ticket number or resolution reason to resolve this item.")
+        return
 
-      # Remove this row from display
-      self.remove_from_parent()
+      # Confirm resolution
+      confirm_msg = f"Mark as resolved with:\n\n{resolution_notes}\n\nThis will remove the item from the dashboard."
 
-      Notification("✅ Item marked as resolved and removed from list").show()
+      if confirm(confirm_msg):
+        # Mark as resolved
+        anvil.server.call('resolve_inspection_item', self.item, user, resolution_notes)
+
+        # Remove this row from display
+        self.remove_from_parent()
+
+        Notification(f"✅ Item resolved: {resolution_notes[:50]}...", style="success", timeout=4).show()

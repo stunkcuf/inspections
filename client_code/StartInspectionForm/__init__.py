@@ -19,7 +19,7 @@ class StartInspectionForm(StartInspectionFormTemplate):
         open_form('HomeForm')
         return
 
-        # Load facilities into dropdown
+    # Load facilities into dropdown
     facilities = app_tables.facilities.search()
     self.facility_dropdown.items = [(f['name'], f) for f in facilities]
 
@@ -30,7 +30,13 @@ class StartInspectionForm(StartInspectionFormTemplate):
       ('Seasonal - Summer', 'seasonal_summer'),
       ('Seasonal - Fall', 'seasonal_fall'),
       ('Seasonal - Winter', 'seasonal_winter'),
-      ('Seasonal - Spring', 'seasonal_spring')
+      ('Seasonal - Spring', 'seasonal_spring'),
+      ('Spring Deep Clean (Annual)', 'spring_deep_clean'),
+      ('Fall Winter Prep (Annual)', 'fall_winter_prep'),
+      ('Winter Safety (Monthly)', 'winter_safety_monthly'),
+      ('Kitchen Food Safety (Monthly)', 'kitchen_food_safety'),
+      ('Event Inspection', 'event_inspection'),
+      ('Storm Damage Assessment', 'storm_damage')
     ]
 
   @handle("start_button", "click")
@@ -44,7 +50,7 @@ class StartInspectionForm(StartInspectionFormTemplate):
       alert("Please select an inspection type")
       return
 
-      # Create new inspection record WITH USER
+    # Create new inspection record WITH USER
     inspection = app_tables.inspections.add_row(
       facility=self.facility_dropdown.selected_value,
       inspection_type=self.inspection_type_dropdown.selected_value,

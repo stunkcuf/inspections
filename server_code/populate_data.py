@@ -412,7 +412,7 @@ def is_user_admin(user):
     return False
 
 # ────────────────────────────────────────────────
-# ASSIGNMENT FUNCTIONS - FIXED
+# ASSIGNMENT FUNCTIONS - COMPLETE WITH ALL FIXES
 # ────────────────────────────────────────────────
 
 @anvil.server.callable
@@ -426,16 +426,21 @@ def assign_inspection(assigned_to, facility, inspection_type, due_date, notes=""
   """Assign an inspection task to a user"""
   current_user = anvil.users.get_user()
 
-  # Create assigned inspection record - FIXED COLUMN NAMES
+  # Validate due date is not in the past
+  if due_date < datetime.date.today():
+    raise Exception("Cannot assign inspection with due date in the past")
+
+  # Create assigned inspection record
   assignment = app_tables.assigned_inspections.add_row(
-    user=assigned_to,  # CHANGED: was assigned_to, now user
+    user=assigned_to,
     facility=facility,
     inspection_type=inspection_type,
     due_date=due_date,
     status='pending',
+    completed=False,
     notes=notes or "",
     assigned_by=current_user,
-    assigned_at=datetime.datetime.now()  # CHANGED: was assigned_date, now assigned_at
+    assigned_at=datetime.datetime.now()
   )
 
   return assignment
@@ -443,10 +448,30 @@ def assign_inspection(assigned_to, facility, inspection_type, due_date, notes=""
 @anvil.server.callable
 def get_my_assignments(user_obj):
   """Get assignments for a specific user"""
-  # Get all assignments for this user - FIXED COLUMN NAME
+  # Get all assignments for this user
   assignments = list(app_tables.assigned_inspections.search(
-    user=user_obj  # CHANGED: was assigned_to, now user
+    user=user_obj
   ))
+
+  # Update overdue status
+  today = datetime.date.today()
+  for assignment in assignments:
+    try:
+      if assignment['status'] == 'pending' and assignment['due_date'] < today:
+        assignment['status'] = 'overdue'
+    except:
+      pass
+
+  return assignments
+
+@anvil.server.callable
+def get_all_assignments():
+  """Get all assignments for admin dashboard"""
+  current_user = anvil.users.get_user()
+  if not is_user_admin(current_user):
+    raise Exception("Only admins can view all assignments")
+
+  assignments = list(app_tables.assigned_inspections.search())
 
   # Update overdue status
   today = datetime.date.today()
@@ -465,10 +490,28 @@ def mark_assignment_in_progress(assignment, inspection):
   assignment['status'] = 'in_progress'
   assignment['completed_inspection'] = inspection
 
+  # Log warning if assigned user is different from inspector
+  try:
+    if assignment['user'] != inspection['inspector']:
+      print(f"Warning: Assignment for {assignment['user']['email']} completed by {inspection['inspector']['email']}")
+  except:
+    pass
+
 @anvil.server.callable
 def mark_assignment_completed(assignment):
   """Mark an assignment as completed"""
   assignment['status'] = 'completed'
+  assignment['completed'] = True
+
+@anvil.server.callable
+def delete_assignment(assignment):
+  """Delete an assignment (admin only)"""
+  current_user = anvil.users.get_user()
+  if not is_user_admin(current_user):
+    raise Exception("Only admins can delete assignments")
+
+  assignment.delete()
+  return "Assignment deleted"
 
 # ────────────────────────────────────────────────
 # PHOTO FUNCTIONS

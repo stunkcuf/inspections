@@ -764,3 +764,28 @@ def get_inspection_photos(inspection):
       )
 
   return "Additional inspections added: Spring Deep Clean, Fall Winter Prep, Winter Safety Monthly, Kitchen Food Safety, Event Inspection, Storm Damage Assessment"
+
+  @anvil.server.callable
+  def get_incomplete_inspections(user):
+    """Get all incomplete inspections for a user"""
+  incomplete = list(app_tables.inspections.search(
+    inspector=user,
+    completed=False
+  ))
+
+  # Sort by most recent first
+  incomplete.sort(key=lambda x: x['inspection_date'], reverse=True)
+
+  return incomplete
+
+@anvil.server.callable
+def delete_incomplete_inspection(inspection):
+  """Delete an incomplete inspection and all its items"""
+  # Delete all items first
+  for item in app_tables.inspection_items.search(inspection=inspection):
+    item.delete()
+
+  # Delete the inspection
+  inspection.delete()
+
+  return "Incomplete inspection deleted"

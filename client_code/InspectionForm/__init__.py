@@ -31,21 +31,40 @@ class InspectionForm(InspectionFormTemplate):
     templates = app_tables.inspection_templates.search(
       inspection_type=self.inspection['inspection_type']
     )
-
-    # Group by category
+  
+    # Get already-saved items for this inspection
+    saved_items = {}
+    for item in app_tables.inspection_items.search(inspection=self.inspection):
+      template_id = item['template_item'].get_id()
+      saved_items[template_id] = {
+        'status': item['status'],
+        'notes': item['notes'],
+        'photo': item['photo']
+      }
+  
+      # Group by category
     categories = {}
     for template in templates:
       category = template['category']
       if category not in categories:
         categories[category] = []
       categories[category].append(template)
-
-    # Sort items within each category by order
+  
+      # Sort items within each category by order
     for category in categories:
       categories[category].sort(key=lambda x: x['order'])
-
-    # Convert to list for pagination (one category per page)
+  
+      # Convert to list for pagination (one category per page)
     self.categories_list = sorted(categories.items())
+  
+    # Pre-load saved responses into all_responses
+    for template_id, data in saved_items.items():
+      self.all_responses[template_id] = {
+        'template': None,  # Will be set when page is shown
+        'status': data['status'],
+        'notes': data['notes'],
+        'photo': data['photo']
+      }
 
   def show_page(self):
     """Display current page of checklist"""

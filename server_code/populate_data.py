@@ -412,7 +412,7 @@ def is_user_admin(user):
     return False
 
 # ────────────────────────────────────────────────
-# ASSIGNMENT FUNCTIONS - COMPLETE WITH ALL FIXES
+# ASSIGNMENT FUNCTIONS
 # ────────────────────────────────────────────────
 
 @anvil.server.callable
@@ -514,269 +514,33 @@ def delete_assignment(assignment):
   return "Assignment deleted"
 
 # ────────────────────────────────────────────────
-# PHOTO FUNCTIONS
+# INCOMPLETE INSPECTION FUNCTIONS
 # ────────────────────────────────────────────────
 
 @anvil.server.callable
-def get_inspection_photos(inspection):
-  """Return list of all photos for a given inspection"""
-  items = app_tables.inspection_items.search(inspection=inspection)
-  return [item['photo'] for item in items if item['photo']]
-  @anvil.server.callable
-  def populate_additional_inspections():
-    """Populate additional inspection types"""
-
-  # ═══════════════════════════════════════════════════════════
-  # SPRING DEEP CLEAN (Annual)
-  # ═══════════════════════════════════════════════════════════
-  spring_deep_clean = {
-    'building_systems': [
-      "Window washing - interior surfaces all rooms",
-      "Window washing - exterior surfaces accessible areas",
-      "Light fixture deep cleaning - remove covers and clean all fixtures",
-      "Air vent cleaning - remove covers and vacuum/wipe all vents",
-      "Inspect window screens for damage and clean",
-      "Clean ceiling fans and high surfaces",
-      "Deep clean baseboards and trim throughout facility"
-    ],
-    'common_areas': [
-      "Verify carpet cleaning supplies stocked at site (cleaner, brushes, chemicals)",
-      "Check carpet cleaning equipment functional",
-      "Review carpet cleaning schedule posted and current",
-      "Inspect carpets for deep stains requiring professional attention",
-      "Deep clean all tile and hard surface floors",
-      "Clean and organize storage closets",
-      "Sanitize all high-touch surfaces facility-wide"
-    ]
-  }
-
-  for category, items in spring_deep_clean.items():
-    for order, item in enumerate(items):
-      app_tables.inspection_templates.add_row(
-        inspection_type="spring_deep_clean",
-        category=category,
-        item_description=item,
-        order=order
-      )
-
-  # ═══════════════════════════════════════════════════════════
-  # FALL WINTER PREP (Annual)
-  # ═══════════════════════════════════════════════════════════
-  fall_winter_prep = {
-    'winter_supplies': [
-      "Verify adequate salt/ice melt stockpiled (minimum 50 lbs per site)",
-      "Check ice melt storage - dry location, properly sealed",
-      "Inspect snow shovels for damage (minimum 2 per site)",
-      "Verify ice scrapers and de-icer spray available",
-      "Check winter floor mats present at all entrances",
-      "Verify sand/traction material available if needed"
-    ],
-    'emergency_prep': [
-      "Check emergency supply kit fully stocked",
-      "Verify flashlights functional with fresh batteries",
-      "Check emergency contact lists current and posted",
-      "Inspect emergency blankets/warmth supplies",
-      "Verify emergency heating plan documented",
-      "Check emergency water supply (1 gallon per person minimum)"
-    ],
-    'facility_winterization': [
-      "Inspect weather stripping on all exterior doors",
-      "Check window seals for drafts",
-      "Verify all exterior hose bibs shut off and drained",
-      "Inspect roof drainage for ice dam prevention",
-      "Check insulation around pipes in vulnerable areas"
-    ]
-  }
-
-  for category, items in fall_winter_prep.items():
-    for order, item in enumerate(items):
-      app_tables.inspection_templates.add_row(
-        inspection_type="fall_winter_prep",
-        category=category,
-        item_description=item,
-        order=order
-      )
-
-  # ═══════════════════════════════════════════════════════════
-  # WINTER SAFETY MONTHLY (During winter months)
-  # ═══════════════════════════════════════════════════════════
-  winter_safety_monthly = {
-    'safety_equipment': [
-      "Test all carbon monoxide detectors - verify alarm sounds",
-      "Check CO detector batteries and replace if needed",
-      "Verify CO detector expiration dates (replace if expired)",
-      "Document CO detector test results with date/time",
-      "Inspect space heaters for damage or wear",
-      "Verify space heaters have 3-foot clearance from combustibles",
-      "Check space heater power cords for damage",
-      "Ensure space heaters have automatic shutoff feature working",
-      "Verify space heaters plugged directly into wall (no extension cords)"
-    ],
-    'winter_maintenance': [
-      "Check ice/snow removal equipment functional",
-      "Verify salt/ice melt supply adequate",
-      "Inspect walkways and parking lots for ice hazards",
-      "Check for ice dams on roof edges",
-      "Verify heating system operating efficiently",
-      "Check for frozen pipes in vulnerable areas",
-      "Inspect entrance mats for ice/snow tracking"
-    ]
-  }
-
-  for category, items in winter_safety_monthly.items():
-    for order, item in enumerate(items):
-      app_tables.inspection_templates.add_row(
-        inspection_type="winter_safety_monthly",
-        category=category,
-        item_description=item,
-        order=order
-      )
-
-  # ═══════════════════════════════════════════════════════════
-  # KITCHEN FOOD SAFETY MONTHLY
-  # ═══════════════════════════════════════════════════════════
-  kitchen_food_safety = {
-    'cleaning_sanitation': [
-      "Deep clean all kitchen equipment (ovens, microwaves, refrigerators)",
-      "Clean and sanitize all food prep surfaces",
-      "Deep clean floors, walls, and ceilings in kitchen area",
-      "Clean and sanitize all sinks and faucets",
-      "Clean exhaust hoods and filters",
-      "Sanitize all utensils, dishes, and food service items",
-      "Clean and organize dry storage areas",
-      "Check for and eliminate any pest entry points"
-    ],
-    'temperature_monitoring': [
-      "Review refrigerator temperature logs (should be 40°F or below)",
-      "Review freezer temperature logs (should be 0°F or below)",
-      "Calibrate thermometers used for food safety",
-      "Check food holding temperatures during service",
-      "Verify proper cooling procedures documented",
-      "Test hot water temperature at handwashing sinks (100°F minimum)"
-    ],
-    'equipment_safety': [
-      "Calibrate food thermometers",
-      "Check refrigerator/freezer door seals",
-      "Inspect food storage containers for cracks/damage",
-      "Verify all equipment operating at correct temperatures",
-      "Check dishwasher sanitizing temperature (180°F or chemical equivalent)",
-      "Inspect garbage disposal operation"
-    ],
-    'health_compliance': [
-      "Verify all staff food handler cards current",
-      "Check posted handwashing signs present and visible",
-      "Review food safety policies with kitchen staff",
-      "Verify cleaning schedules posted and followed",
-      "Check first aid kit in kitchen area fully stocked",
-      "Review allergen procedures and posted allergen information",
-      "Verify proper food storage (FIFO - First In First Out)",
-      "Check date labeling on all stored foods"
-    ]
-  }
-
-  for category, items in kitchen_food_safety.items():
-    for order, item in enumerate(items):
-      app_tables.inspection_templates.add_row(
-        inspection_type="kitchen_food_safety",
-        category=category,
-        item_description=item,
-        order=order
-      )
-
-  # ═══════════════════════════════════════════════════════════
-  # EVENT INSPECTION (As-needed before/after events)
-  # ═══════════════════════════════════════════════════════════
-  event_inspection = {
-    'pre_event_safety': [
-      "Inspect event space for trip hazards",
-      "Verify emergency exits accessible and unobstructed",
-      "Check fire extinguishers accessible",
-      "Inspect electrical outlets and cords for safety",
-      "Verify adequate lighting for event",
-      "Check HVAC system working for event occupancy",
-      "Inspect tables and chairs for stability"
-    ],
-    'event_setup': [
-      "Verify event setup matches approved plan",
-      "Check occupancy limits posted and will be followed",
-      "Inspect food service areas if applicable",
-      "Verify restrooms clean and stocked",
-      "Check that parking area is safe and well-lit"
-    ],
-    'post_event_inspection': [
-      "Inspect facility for any damage from event",
-      "Document any repairs needed from event use",
-      "Verify all equipment returned to proper locations",
-      "Check that facility has been cleaned properly",
-      "Inspect for any lost and found items",
-      "Review any incidents that occurred during event"
-    ]
-  }
-
-  for category, items in event_inspection.items():
-    for order, item in enumerate(items):
-      app_tables.inspection_templates.add_row(
-        inspection_type="event_inspection",
-        category=category,
-        item_description=item,
-        order=order
-      )
-
-  # ═══════════════════════════════════════════════════════════
-  # STORM DAMAGE ASSESSMENT (As-needed after severe weather)
-  # ═══════════════════════════════════════════════════════════
-  storm_damage = {
-    'exterior_assessment': [
-      "Inspect roof for damage (missing shingles, leaks)",
-      "Check gutters and downspouts for damage or blockage",
-      "Inspect exterior walls for damage",
-      "Check windows for cracks or broken panes",
-      "Inspect doors for damage or water intrusion",
-      "Check fencing for damage or fallen sections",
-      "Inspect playground equipment for storm damage",
-      "Check parking lot and walkways for debris or damage"
-    ],
-    'interior_assessment': [
-      "Check for water intrusion or leaks",
-      "Inspect ceilings for water damage or stains",
-      "Check electrical systems safe to operate",
-      "Verify HVAC system operational",
-      "Inspect for broken windows from interior",
-      "Check for any structural damage"
-    ],
-    'safety_hazards': [
-      "Check for downed power lines near facility",
-      "Inspect trees for damage or hanging limbs",
-      "Verify no gas leaks detected",
-      "Check for flooding in or around facility",
-      "Document all safety hazards found",
-      "Create priority list for repairs"
-    ]
-  }
-
-  for category, items in storm_damage.items():
-    for order, item in enumerate(items):
-      app_tables.inspection_templates.add_row(
-        inspection_type="storm_damage",
-        category=category,
-        item_description=item,
-        order=order
-      )
-
-  return "Additional inspections added: Spring Deep Clean, Fall Winter Prep, Winter Safety Monthly, Kitchen Food Safety, Event Inspection, Storm Damage Assessment"
-
-  @anvil.server.callable
-  def get_incomplete_inspections(user):
-    """Get all incomplete inspections for a user"""
+def get_incomplete_inspections(user):
+  """Get all incomplete inspections for a user with item counts"""
   incomplete = list(app_tables.inspections.search(
     inspector=user,
     completed=False
   ))
 
-  # Sort by most recent first
-  incomplete.sort(key=lambda x: x['inspection_date'], reverse=True)
+  # Add item count to each inspection
+  result = []
+  for insp in incomplete:
+    items_count = len(list(app_tables.inspection_items.search(inspection=insp)))
 
-  return incomplete
+    # Only include if it has saved items
+    if items_count > 0:
+      result.append({
+        'inspection': insp,
+        'items_saved': items_count
+      })
+
+  # Sort by most recent first
+  result.sort(key=lambda x: x['inspection']['inspection_date'], reverse=True)
+
+  return result
 
 @anvil.server.callable
 def delete_incomplete_inspection(inspection):
@@ -789,3 +553,13 @@ def delete_incomplete_inspection(inspection):
   inspection.delete()
 
   return "Incomplete inspection deleted"
+
+# ────────────────────────────────────────────────
+# PHOTO FUNCTIONS
+# ────────────────────────────────────────────────
+
+@anvil.server.callable
+def get_inspection_photos(inspection):
+  """Return list of all photos for a given inspection"""
+  items = app_tables.inspection_items.search(inspection=inspection)
+  return [item['photo'] for item in items if item['photo']]

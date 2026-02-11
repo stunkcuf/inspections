@@ -31,8 +31,8 @@ class InspectionForm(InspectionFormTemplate):
     templates = app_tables.inspection_templates.search(
       inspection_type=self.inspection['inspection_type']
     )
-  
-    # Get already-saved items for this inspection
+
+    # Get already-saved items for this inspection (for resuming)
     saved_items = {}
     for item in app_tables.inspection_items.search(inspection=self.inspection):
       template_id = item['template_item'].get_id()
@@ -41,22 +41,22 @@ class InspectionForm(InspectionFormTemplate):
         'notes': item['notes'],
         'photo': item['photo']
       }
-  
-      # Group by category
+
+    # Group by category
     categories = {}
     for template in templates:
       category = template['category']
       if category not in categories:
         categories[category] = []
       categories[category].append(template)
-  
-      # Sort items within each category by order
+
+    # Sort items within each category by order
     for category in categories:
       categories[category].sort(key=lambda x: x['order'])
-  
-      # Convert to list for pagination (one category per page)
+
+    # Convert to list for pagination (one category per page)
     self.categories_list = sorted(categories.items())
-  
+
     # Pre-load saved responses into all_responses
     for template_id, data in saved_items.items():
       self.all_responses[template_id] = {
@@ -199,7 +199,7 @@ class InspectionForm(InspectionFormTemplate):
     notes_box.tag = template
     photo_upload.tag = template
 
-    # Restore previous values if user navigated back
+    # Restore previous values if user navigated back OR resuming incomplete inspection
     template_id = template.get_id()
     if template_id in self.all_responses:
       saved = self.all_responses[template_id]
@@ -278,6 +278,22 @@ class InspectionForm(InspectionFormTemplate):
 
     # Mark inspection as complete
     self.inspection['completed'] = True
+
+    # AUTO-COMPLETE MATCHING ASSIGNMENT IF IT EXISTS
+    try:
+      user = anvil.users.get_user()
+      assignment = app_tables.assigned_inspections.get(
+        user=user,
+        facility=self.inspection['facility'],
+        inspection_type=self.inspection['inspection_type'],
+        completed=False
+      )
+
+      if assignment:
+        anvil.server.call('mark_assignment_completed', assignment)
+        print(f"✅ Assignment auto-completed for {self.inspection['facility']['name']}")
+    except Exception as e:
+      print(f"No matching assignment found (this is ok): {e}")
 
     # Show confirmation
     alert(f"Inspection completed! {saved_count} items recorded.")

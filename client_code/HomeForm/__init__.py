@@ -3,7 +3,7 @@ from anvil import *
 import anvil.users
 import anvil.server
 import anvil.tables as tables
-from anvil.tables import app_tables  # ADDED THIS LINE
+from anvil.tables import app_tables
 
 class HomeForm(HomeFormTemplate):
   def __init__(self, **properties):
@@ -39,19 +39,25 @@ class HomeForm(HomeFormTemplate):
 
     # Show incomplete inspections
     try:
-      incomplete = anvil.server.call('get_incomplete_inspections', self.user)
+      incomplete_data = anvil.server.call('get_incomplete_inspections', self.user)
 
-      if incomplete:
-        msg = f"⚠️ You have {len(incomplete)} incomplete inspection(s):\n\n"
-        for insp in incomplete:
+      if incomplete_data:
+        msg = f"⚠️ You have {len(incomplete_data)} incomplete inspection(s):\n\n"
+
+        self.incomplete_inspections = []  # Reset list
+
+        for data in incomplete_data:
+          insp = data['inspection']
+          items_saved = data['items_saved']
+
           facility = insp['facility']['name']
           insp_type = insp['inspection_type'].replace('_', ' ').title()
           date = insp['inspection_date'].strftime('%m/%d/%Y') if insp['inspection_date'] else 'Unknown'
 
-          # Count how many items were saved
-          items_saved = len(list(app_tables.inspection_items.search(inspection=insp)))
-
           msg += f"• {facility} - {insp_type} ({date}) - {items_saved} items saved\n"
+
+          # Store for later
+          self.incomplete_inspections.append(insp)
 
         msg += "\nClick 'Resume Inspection' below to continue where you left off."
 
@@ -65,9 +71,6 @@ class HomeForm(HomeFormTemplate):
         # Show resume button
         if hasattr(self, 'resume_inspection_button'):
           self.resume_inspection_button.visible = True
-
-        # Store incomplete inspections for later
-        self.incomplete_inspections = incomplete
       else:
         # Hide resume button if no incomplete inspections
         if hasattr(self, 'resume_inspection_button'):
@@ -75,7 +78,7 @@ class HomeForm(HomeFormTemplate):
         self.incomplete_inspections = []
 
     except Exception as e:
-      print(f"Error loading incomplete inspections: {e}")
+      alert(f"Error loading incomplete inspections: {str(e)}")
       self.incomplete_inspections = []
 
     # Show pending assignments notification
@@ -146,6 +149,8 @@ class HomeForm(HomeFormTemplate):
       facility = insp['facility']['name']
       insp_type = insp['inspection_type'].replace('_', ' ').title()
       date = insp['inspection_date'].strftime('%m/%d/%Y') if insp['inspection_date'] else 'Unknown'
+
+      # Get item count from server
       items_saved = len(list(app_tables.inspection_items.search(inspection=insp)))
 
       label = f"{facility} - {insp_type} ({date}) - {items_saved} items saved"
@@ -191,25 +196,3 @@ class HomeForm(HomeFormTemplate):
         Notification("Incomplete inspection deleted", style="success", timeout=3).show()
         # Refresh home form
         open_form('HomeForm')
-
-  @handle("debug_button", "click")
-  def debug_button_click(self, **event_args):
-    """Debug incomplete inspections"""
-    # Check all inspections for this user
-    all_inspections = list(app_tables.inspections.search(inspector=self.user))
-
-    msg = f"Total inspections for {self.user['email']}: {len(all_inspections)}\n\n"
-
-    for insp in all_inspections:
-      facility = insp['facility']['name']
-      insp_type = insp['inspection_type']
-      completed = insp['completed']
-      date = insp['inspection_date']
-      items_count = len(list(app_tables.inspection_items.search(inspection=insp)))
-
-      msg += f"• {facility} - {insp_type}\n"
-      msg += f"  Date: {date}\n"
-      msg += f"  Completed: {completed}\n"
-      msg += f"  Items saved: {items_count}\n\n"
-
-    alert(msg, large=True, title="Debug Info")

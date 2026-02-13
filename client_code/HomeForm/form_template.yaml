@@ -21,7 +21,8 @@ components:
       name: content_card
       properties: {role: outlined-card}
       type: ColumnPanel
-    - layout_properties: {}
+    - event_bindings: {}
+      layout_properties: {}
       name: fleet_management_button
       properties: {align: left, text: 📋 Asset Management}
       type: Button

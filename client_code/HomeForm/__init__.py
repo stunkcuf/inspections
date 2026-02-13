@@ -330,3 +330,8 @@ class HomeForm(HomeFormTemplate):
 
     except Exception as e:
       alert(f"Error updating facility types: {str(e)}", title="Error")
+
+  @handle("fleet_management_button", "click")
+  def fleet_management_button_click(self, **event_args):
+    """This method is called when the button is clicked"""
+    pass

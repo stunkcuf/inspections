@@ -7,7 +7,12 @@ import anvil.users
 import datetime
 
 class StartInspectionForm(StartInspectionFormTemplate):
-  def __init__(self, **properties):
+  def __init__(self, assignment=None, **properties):
+    """Initialize start inspection form
+    
+    Args:
+        assignment: Optional assignment to pre-populate form with
+    """
     self.init_components(**properties)
 
     # Require login
@@ -23,7 +28,7 @@ class StartInspectionForm(StartInspectionFormTemplate):
     facilities = app_tables.facilities.search()
     self.facility_dropdown.items = [(f['name'], f) for f in facilities]
 
-    # Set inspection types
+    # Set inspection types - ONLY types with templates
     self.inspection_type_dropdown.items = [
       ('Weekly Walkthrough', 'weekly'),
       ('Monthly Inspection', 'monthly'),
@@ -31,16 +36,30 @@ class StartInspectionForm(StartInspectionFormTemplate):
       ('Seasonal - Fall', 'seasonal_fall'),
       ('Seasonal - Winter', 'seasonal_winter'),
       ('Seasonal - Spring', 'seasonal_spring'),
-      ('Spring Deep Clean (Annual)', 'spring_deep_clean'),
-      ('Fall Winter Prep (Annual)', 'fall_winter_prep'),
-      ('Winter Safety (Monthly)', 'winter_safety_monthly'),
-      ('Kitchen Food Safety (Monthly)', 'kitchen_food_safety'),
-      ('Event Inspection', 'event_inspection'),
-      ('Storm Damage Assessment', 'storm_damage')
     ]
+
+    # Pre-populate from assignment if provided
+    self.assignment = assignment
+    if assignment:
+      self.facility_dropdown.selected_value = assignment['facility']
+      self.inspection_type_dropdown.selected_value = assignment['inspection_type']
+      self.start_button.text = "▶️ Start Assignment"
+
+      # Disable dropdowns so user can't change assignment details
+      self.facility_dropdown.enabled = False
+      self.inspection_type_dropdown.enabled = False
+
+      # Show assignment info
+      due_date = assignment['due_date'].strftime('%m/%d/%Y') if assignment['due_date'] else 'No due date'
+      Notification(
+        f"Starting assignment:\n{assignment['facility']['name']} - {assignment['inspection_type'].replace('_', ' ').title()}\nDue: {due_date}",
+        style="info",
+        timeout=5
+      ).show()
 
   @handle("start_button", "click")
   def start_button_click(self, **event_args):
+    """Start inspection - creates inspection record and opens checklist"""
     # Validate selections
     if not self.facility_dropdown.selected_value:
       alert("Please select a facility")
@@ -50,7 +69,7 @@ class StartInspectionForm(StartInspectionFormTemplate):
       alert("Please select an inspection type")
       return
 
-    # Create new inspection record WITH USER
+    # Create new inspection record
     inspection = app_tables.inspections.add_row(
       facility=self.facility_dropdown.selected_value,
       inspection_type=self.inspection_type_dropdown.selected_value,
@@ -59,8 +78,11 @@ class StartInspectionForm(StartInspectionFormTemplate):
       completed=False
     )
 
-    # Open the inspection checklist form
-    open_form('InspectionForm', inspection=inspection)
+    # Open inspection form with assignment context
+    if self.assignment:
+      open_form('InspectionForm', inspection=inspection, assignment=self.assignment)
+    else:
+      open_form('InspectionForm', inspection=inspection)
 
   @handle("home_button", "click")
   def home_button_click(self, **event_args):

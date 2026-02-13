@@ -34,8 +34,8 @@ components:
     properties: {text: ▶️ Resume Incomplete Inspection}
     type: Button
   - layout_properties: {grid_position: 'XEZAAC,YLYXNZ'}
-    name: debug_button
-    properties: {text: 🔍 Debug, visible: false}
+    name: start_assignment_button
+    properties: {text: ▶️ Start Assignment, visible: false}
     type: Button
   layout_properties: {slot: default}
   name: content_panel
@@ -46,16 +46,6 @@ components:
     name: welcome_label
     properties: {}
     type: Label
-  - event_bindings: {}
-    layout_properties: {}
-    name: button_update_types_clic
-    properties: {text: Update facility types, visible: false}
-    type: Button
-  - event_bindings: {}
-    layout_properties: {}
-    name: populate_facilities_corrected_button
-    properties: {text: Populate All, visible: false}
-    type: Button
   layout_properties: {slot: nav-right}
   name: navbar_links
   properties: {}

@@ -4,9 +4,14 @@ import anvil.tables as tables
 from anvil.tables import app_tables
 import datetime
 
+# ════════════════════════════════════════════════════════════════════════
+# DATA POPULATION FUNCTIONS
+# These functions seed the database with facilities and inspection templates
+# ════════════════════════════════════════════════════════════════════════
+
 @anvil.server.callable
 def populate_facilities_corrected():
-  """Populate facilities table with correct list"""
+  """Populate facilities table with correct list - safe from duplicates"""
   facilities_data = [
     ("Main Office", "MAIN", "office"),
     ("CCR&R", "CCRR", "office"),
@@ -30,15 +35,32 @@ def populate_facilities_corrected():
     ("Patriot Heights", "PATRIOT", "childcare")
   ]
 
-  for name, code, facility_type in facilities_data:
-    app_tables.facilities.add_row(
-      name=name,
-      location_code=code,
-      facility_type=facility_type,
-      notes=""
-    )
+  added_count = 0
+  updated_count = 0
 
-  return "20 facilities added with types!"
+  for name, code, facility_type in facilities_data:
+    # Check if facility already exists by name OR code
+    existing = app_tables.facilities.get(name=name)
+    if not existing:
+      existing = app_tables.facilities.get(location_code=code)
+
+    if existing:
+      # Update existing facility instead of creating duplicate
+      existing['name'] = name  # Update name in case it changed
+      existing['location_code'] = code
+      existing['facility_type'] = facility_type
+      updated_count += 1
+    else:
+      # Create new facility
+      app_tables.facilities.add_row(
+        name=name,
+        location_code=code,
+        facility_type=facility_type,
+        notes=""
+      )
+      added_count += 1
+
+  return f"✅ {added_count} new facilities added, {updated_count} existing facilities updated!"
 
 @anvil.server.callable
 def update_facility_types():
@@ -52,29 +74,36 @@ def update_facility_types():
   office_facilities = ["Main Office", "Annex", "DCEL"]
   maintenance_facilities = ["AOC/Bus Barn"]
 
+  updated_count = 0
+
   for name in childcare_facilities:
     facility = app_tables.facilities.get(name=name)
     if facility:
       facility['facility_type'] = "childcare"
+      updated_count += 1
 
   for name in office_facilities:
     facility = app_tables.facilities.get(name=name)
     if facility:
       facility['facility_type'] = "office"
+      updated_count += 1
 
   for name in maintenance_facilities:
     facility = app_tables.facilities.get(name=name)
     if facility:
       facility['facility_type'] = "maintenance"
+      updated_count += 1
 
-  return "Facility types updated!"
+  return f"✅ {updated_count} facility types updated!"
 
 @anvil.server.callable
 def clear_templates():
   """Clear all existing templates"""
+  count = 0
   for row in app_tables.inspection_templates.search():
     row.delete()
-  return "Templates cleared!"
+    count += 1
+  return f"✅ {count} templates cleared!"
 
 @anvil.server.callable
 def populate_weekly_comprehensive():
@@ -112,6 +141,8 @@ def populate_weekly_comprehensive():
       "Test security cameras and access control panels"
     ]
   }
+
+  count = 0
   for category, items in weekly_items.items():
     for order, item in enumerate(items):
       app_tables.inspection_templates.add_row(
@@ -120,7 +151,9 @@ def populate_weekly_comprehensive():
         item_description=item,
         order=order
       )
-  return "Weekly templates added!"
+      count += 1
+
+  return f"✅ {count} weekly templates added!"
 
 @anvil.server.callable
 def populate_monthly_comprehensive():
@@ -198,6 +231,8 @@ def populate_monthly_comprehensive():
       "Review incident reports and identify recurring safety issues"
     ]
   }
+
+  count = 0
   for category, items in monthly_items.items():
     for order, item in enumerate(items):
       app_tables.inspection_templates.add_row(
@@ -206,7 +241,9 @@ def populate_monthly_comprehensive():
         item_description=item,
         order=order
       )
-  return "Monthly templates added!"
+      count += 1
+
+  return f"✅ {count} monthly templates added!"
 
 @anvil.server.callable
 def populate_seasonal_comprehensive():
@@ -331,6 +368,8 @@ def populate_seasonal_comprehensive():
     ]
   }
 
+  count = 0
+
   # Add seasonal summer
   for category, items in seasonal_summer.items():
     for order, item in enumerate(items):
@@ -340,6 +379,7 @@ def populate_seasonal_comprehensive():
         item_description=item,
         order=order
       )
+      count += 1
 
   # Add seasonal fall
   for category, items in seasonal_fall.items():
@@ -350,6 +390,7 @@ def populate_seasonal_comprehensive():
         item_description=item,
         order=order
       )
+      count += 1
 
   # Add seasonal winter
   for category, items in seasonal_winter.items():
@@ -360,6 +401,7 @@ def populate_seasonal_comprehensive():
         item_description=item,
         order=order
       )
+      count += 1
 
   # Add seasonal spring
   for category, items in seasonal_spring.items():
@@ -370,8 +412,14 @@ def populate_seasonal_comprehensive():
         item_description=item,
         order=order
       )
+      count += 1
 
-  return "Seasonal templates added!"
+  return f"✅ {count} seasonal templates added!"
+
+# ════════════════════════════════════════════════════════════════════════
+# BASIC INSPECTION FUNCTIONS
+# Core functions for managing inspections and facilities
+# ════════════════════════════════════════════════════════════════════════
 
 @anvil.server.callable
 def get_all_facilities():
@@ -417,9 +465,10 @@ def is_user_admin(user):
   except:
     return False
 
-# ────────────────────────────────────────────────
+# ════════════════════════════════════════════════════════════════════════
 # ASSIGNMENT FUNCTIONS
-# ────────────────────────────────────────────────
+# Manage assignment of inspections to users
+# ════════════════════════════════════════════════════════════════════════
 
 @anvil.server.callable
 def get_all_users():
@@ -519,9 +568,10 @@ def delete_assignment(assignment):
   assignment.delete()
   return "Assignment deleted"
 
-# ────────────────────────────────────────────────
+# ════════════════════════════════════════════════════════════════════════
 # INCOMPLETE INSPECTION FUNCTIONS
-# ────────────────────────────────────────────────
+# Manage resuming incomplete inspections
+# ════════════════════════════════════════════════════════════════════════
 
 @anvil.server.callable
 def get_incomplete_inspections(user):
@@ -560,9 +610,10 @@ def delete_incomplete_inspection(inspection):
 
   return "Incomplete inspection deleted"
 
-# ────────────────────────────────────────────────
+# ════════════════════════════════════════════════════════════════════════
 # PHOTO FUNCTIONS
-# ────────────────────────────────────────────────
+# Manage inspection photos
+# ════════════════════════════════════════════════════════════════════════
 
 @anvil.server.callable
 def get_inspection_photos(inspection):

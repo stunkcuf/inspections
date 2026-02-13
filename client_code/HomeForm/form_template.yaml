@@ -23,7 +23,7 @@ components:
       type: ColumnPanel
     - event_bindings: {}
       layout_properties: {}
-      name: fleet_management_button
+      name: asset_management_button
       properties: {align: left, text: 📋 Asset Management}
       type: Button
     layout_properties: {grid_position: 'VNKIZS,UHRUMZ'}

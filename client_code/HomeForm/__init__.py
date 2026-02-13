@@ -158,7 +158,7 @@ class HomeForm(HomeFormTemplate):
 
   @handle("asset_management_button", "click")
   def asset_management_button_click(self, **event_args):
-    """Open Asset Management app (admin only)"""
+    """Open UMCHS Asset Inventory (admin only)"""
     import anvil.js
     anvil.js.window.open('https://narrow-infamous-bee-eater.anvil.app', '_blank')
 
@@ -330,8 +330,3 @@ class HomeForm(HomeFormTemplate):
 
     except Exception as e:
       alert(f"Error updating facility types: {str(e)}", title="Error")
-
-  @handle("fleet_management_button", "click")
-  def fleet_management_button_click(self, **event_args):
-    """This method is called when the button is clicked"""
-    pass

@@ -53,7 +53,7 @@ components:
     type: Button
   - event_bindings: {}
     layout_properties: {}
-    name: populate_all_button
+    name: populate_facilities_corrected_button
     properties: {text: Populate All, visible: false}
     type: Button
   layout_properties: {slot: nav-right}

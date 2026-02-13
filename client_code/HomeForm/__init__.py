@@ -196,3 +196,13 @@ class HomeForm(HomeFormTemplate):
         Notification("Incomplete inspection deleted", style="success", timeout=3).show()
         # Refresh home form
         open_form('HomeForm')
+
+  @handle("button_update_types_clic", "click")
+  def button_update_types_clic_click(self, **event_args):
+    """This method is called when the button is clicked"""
+    pass
+
+  @handle("populate_facilities_corrected_button", "click")
+  def populate_facilities_corrected_button_click(self, **event_args):
+    """This method is called when the button is clicked"""
+    pass

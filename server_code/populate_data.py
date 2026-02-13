@@ -5,34 +5,40 @@ from anvil.tables import app_tables
 import datetime
 
 @anvil.server.callable
-def populate_facilities():
-  """Populate facilities table"""
+def populate_facilities_corrected():
+  """Populate facilities table with correct list"""
   facilities_data = [
-    ("NELC", "NELC"),
-    ("Irrigon", "IRRIGON"),
-    ("Umatilla", "UMATILLA"),
-    ("Umatilla MOD", "UMATILLA_MOD"),
-    ("Pine Tree", "PINETREE"),
-    ("HCSR Building A", "HCSR_A"),
-    ("HCSR Building B", "HCSR_B"),
-    ("HCSR Building C", "HCSR_C"),
-    ("HCSR Building D1 & D2", "HCSR_D"),
-    ("HCSR Building E1 & E2", "HCSR_E"),
-    ("CW", "CW"),
-    ("DCEL", "DCEL"),
-    ("HCDC", "HCDC"),
-    ("Airport Way", "AIRPORT"),
-    ("Main Office", "MAIN"),
-    ("Annex", "ANNEX"),
-    ("AOC/Bus Barn", "BUSBARN")
+    ("Main Office", "MAIN", "office"),
+    ("CCR&R", "CCRR", "office"),
+    ("PEHS", "PEHS", "office"),
+    ("PELC", "PELC", "childcare"),
+    ("Annex", "ANNEX", "office"),
+    ("LaGrande", "LAGRANDE", "childcare"),
+    ("NELC", "NELC", "childcare"),
+    ("Umatilla", "UMATILLA", "childcare"),
+    ("Pine Tree", "PINETREE", "childcare"),
+    ("CWELC", "CW", "childcare"),
+    ("Victory Square", "VS", "childcare"),
+    ("HCDC", "HCDC", "childcare"),
+    ("HCSR Lil Pups", "HCSR", "childcare"),
+    ("FACE", "FACE", "childcare"),
+    ("Milton-Freewater", "MILTONFREE", "childcare"),
+    ("Irrigon", "IRRIGON", "childcare"),
+    ("Airport Way", "AIRPORT", "childcare"),
+    ("Enterprise", "ENTERPRISE", "childcare"),
+    ("Bus Barn", "BUSBARN", "maintenance"),
+    ("Patriot Heights", "PATRIOT", "childcare")
   ]
-  for name, code in facilities_data:
+
+  for name, code, facility_type in facilities_data:
     app_tables.facilities.add_row(
       name=name,
       location_code=code,
+      facility_type=facility_type,
       notes=""
     )
-  return "Facilities added!"
+
+  return "20 facilities added with types!"
 
 @anvil.server.callable
 def update_facility_types():

@@ -39,13 +39,13 @@ class InspectionForm(InspectionFormTemplate):
       inspection_type=self.inspection['inspection_type']
     )
 
-    # ✅ FIX #2: Get already-saved items for this inspection (for resuming)
+    # Get already-saved items for this inspection (for resuming)
     # Store complete item data including template reference
     saved_items = {}
     for item in app_tables.inspection_items.search(inspection=self.inspection):
       template_id = item['template_item'].get_id()
       saved_items[template_id] = {
-        'template': item['template_item'],  # ← FIXED: Store template reference!
+        'template': item['template_item'],  # Store template reference
         'status': item['status'],
         'notes': item['notes'],
         'photo': item['photo']
@@ -66,10 +66,10 @@ class InspectionForm(InspectionFormTemplate):
     # Convert to list for pagination (one category per page)
     self.categories_list = sorted(categories.items())
 
-    # ✅ FIX #2: Pre-load saved responses with template reference
+    # Pre-load saved responses with template reference
     for template_id, data in saved_items.items():
       self.all_responses[template_id] = {
-        'template': data['template'],  # ← FIXED: Use saved template
+        'template': data['template'],  # Use saved template
         'status': data['status'],
         'notes': data['notes'],
         'photo': data['photo']
@@ -208,7 +208,7 @@ class InspectionForm(InspectionFormTemplate):
     notes_box.tag = template
     photo_upload.tag = template
 
-    # ✅ FIX #5: Restore previous values AND show photo preview if resuming
+    # Restore previous values AND show photo preview if resuming
     template_id = template.get_id()
     if template_id in self.all_responses:
       saved = self.all_responses[template_id]
@@ -290,20 +290,23 @@ class InspectionForm(InspectionFormTemplate):
       self.save_inspection()
 
   def save_inspection(self):
-    """✅ FIX #1: Save all inspection items without duplicates"""
+    """Save all inspection items without duplicates"""
     saved_count = 0
 
-    for template_id, response in self.all_responses.items():
+    # Create a list of items to process (don't iterate dict directly to avoid RuntimeError)
+    items_to_save = list(self.all_responses.items())
+    
+    for template_id, response in items_to_save:
       if response['status']:  # Only save if status was selected
-
+        
         # Check if item already exists (from incomplete inspection resume)
         existing = app_tables.inspection_items.get(
           inspection=self.inspection,
           template_item=response['template']
         )
-
+        
         if existing:
-          # ✅ UPDATE existing item instead of creating duplicate
+          # UPDATE existing item instead of creating duplicate
           existing['status'] = response['status']
           existing['notes'] = response['notes'] or ""
           existing['photo'] = response['photo']
@@ -316,13 +319,13 @@ class InspectionForm(InspectionFormTemplate):
             notes=response['notes'] or "",
             photo=response['photo']
           )
-
+        
         saved_count += 1
 
     # Mark inspection as complete
     self.inspection['completed'] = True
 
-    # ✅ FIX #4: Complete assignment if provided
+    # Complete assignment if provided
     if self.assignment:
       try:
         anvil.server.call('mark_assignment_completed', self.assignment)
@@ -362,7 +365,7 @@ class InspectionForm(InspectionFormTemplate):
       # Delete all items
       for item in app_tables.inspection_items.search(inspection=self.inspection):
         item.delete()
-
+      
       # Delete the incomplete inspection record
       self.inspection.delete()
 

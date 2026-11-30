@@ -1,7 +1,7 @@
 components:
 - layout_properties: {grid_position: 'WTNCQO,ISGWEO'}
   name: label_1
-  properties: {text: Assign New Inspection Task}
+  properties: {text: Assign an inspection, role: inspection-section}
   type: Label
 - layout_properties: {grid_position: 'FEPWHY,XLJFWW'}
   name: label_2
@@ -45,11 +45,11 @@ components:
   type: TextBox
 - layout_properties: {grid_position: 'TWGZFN,XDMPES'}
   name: cancel_button
-  properties: {text: Cancel}
+  properties: {text: Cancel, role: inspection-secondary}
   type: Button
 - layout_properties: {grid_position: 'TWGZFN,HNRQFX'}
   name: assign_button
-  properties: {text: Assign Task}
+  properties: {text: Assign inspection, role: inspection-primary}
   type: Button
-container: {type: ColumnPanel}
+container: {type: ColumnPanel, properties: {role: inspection-shell}}
 is_package: true

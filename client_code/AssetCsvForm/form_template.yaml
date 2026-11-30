@@ -1,0 +1,62 @@
+components:
+- name: hero
+  type: ColumnPanel
+  properties:
+    role: inspection-hero
+  layout_properties:
+    grid_position: HEROAA,COLAXX
+  components:
+  - name: heading
+    type: Label
+    properties:
+      text: Asset CSV
+      role: inspection-hero-title
+    layout_properties:
+      grid_position: TITLAA,COLAXX
+  - name: intro
+    type: Label
+    properties:
+      text: Transfer asset snapshots using the ticket system CSV format.
+      role: inspection-hero-meta
+    layout_properties:
+      grid_position: INTROA,COLBXX
+- name: actions
+  type: ColumnPanel
+  properties:
+    role: inspection-card
+  layout_properties:
+    grid_position: ACTNAA,COLBXX
+  components:
+  - name: file_loader
+    type: FileLoader
+    properties:
+      text: Preview CSV import
+      file_types: .csv,text/csv
+      role: inspection-secondary
+    layout_properties:
+      grid_position: BUTNAA,COLAXX
+  - name: export_button
+    type: Button
+    properties:
+      text: Export asset CSV
+      role: inspection-primary
+    layout_properties:
+      grid_position: BUTNAA,COLBXX
+  - name: home_button
+    type: Button
+    properties:
+      text: Home
+      role: inspection-secondary
+    layout_properties:
+      grid_position: BUTNAA,COLCXX
+  - name: status_label
+    type: Label
+    properties:
+      role: inspection-meta
+    layout_properties:
+      grid_position: STATUS,COLDXX
+container:
+  type: ColumnPanel
+  properties:
+    role: inspection-shell
+is_package: true

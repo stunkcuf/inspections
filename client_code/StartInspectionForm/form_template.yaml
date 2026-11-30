@@ -1,43 +1,108 @@
 components:
-- components:
-  - layout_properties: {grid_position: 'PTUXRG,RMDDKX'}
-    name: label_1
-    properties: {text: Facility Maintenance Inspection}
-    type: Label
-  - event_bindings: {}
-    layout_properties: {grid_position: 'PTUXRG,KWJNPV'}
-    name: home_button
-    properties: {text: Home}
-    type: Button
-  - event_bindings: {}
-    layout_properties: {grid_position: 'PTUXRG,NQWVBH'}
-    name: dashboard_button
-    properties: {text: Dashboard}
-    type: Button
-  - layout_properties: {grid_position: 'PQEIEC,NSBJMO'}
-    name: label_2
-    properties: {text: Select Facility}
-    type: Label
-  - layout_properties: {grid_position: 'BSSLDT,ITOXEY'}
-    name: facility_dropdown
-    properties: {}
-    type: DropDown
-  - layout_properties: {grid_position: 'TJUADY,FLXOQK'}
-    name: label_3
-    properties: {text: Inspection Type}
-    type: Label
-  - layout_properties: {grid_position: 'VCLSMV,IDFEXC'}
-    name: inspection_type_dropdown
-    properties: {}
-    type: DropDown
-  - event_bindings: {}
-    layout_properties: {grid_position: 'DKGJAI,RCURVL'}
-    name: start_button
-    properties: {text: Start}
-    type: Button
-  layout_properties: {grid_position: 'UJDFXJ,DMGCRP'}
-  name: outlined_card_1
-  properties: {role: outlined-card}
+- name: hero
   type: ColumnPanel
-container: {type: ColumnPanel}
+  properties:
+    role: inspection-hero
+  layout_properties:
+    grid_position: HERORO,COLAXX
+  components:
+  - name: label_1
+    type: Label
+    properties:
+      text: Start an inspection
+      role: inspection-hero-title
+    layout_properties:
+      grid_position: TITLER,COLAXX
+  - name: intro
+    type: Label
+    properties:
+      text: Choose the site, checklist, and inspection date.
+      role: inspection-hero-meta
+    layout_properties:
+      grid_position: INTROX,COLBXX
+- name: setup
+  type: ColumnPanel
+  properties:
+    role: inspection-card
+  layout_properties:
+    grid_position: SETUPR,COLBXX
+  components:
+  - name: label_2
+    type: Label
+    properties:
+      text: Facility
+      role: inspection-meta
+    layout_properties:
+      grid_position: FACLBR,COLAXX
+  - name: facility_dropdown
+    type: DropDown
+    properties:
+      role: outlined
+    layout_properties:
+      grid_position: FACDRO,COLBXX
+  - name: label_3
+    type: Label
+    properties:
+      text: Inspection type
+      role: inspection-meta
+    layout_properties:
+      grid_position: TYPLBR,COLCXX
+  - name: inspection_type_dropdown
+    type: DropDown
+    properties:
+      role: outlined
+    layout_properties:
+      grid_position: TYPDRO,COLDXX
+  - name: building_label
+    type: Label
+    properties:
+      text: Building
+      role: inspection-meta
+    layout_properties:
+      grid_position: BLDLAB,COLEXX
+  - name: building_input
+    type: TextBox
+    properties:
+      placeholder: Building name
+      role: outlined
+    layout_properties:
+      grid_position: BLDINP,COLFXX
+  - name: date_label
+    type: Label
+    properties:
+      text: Inspection date
+      role: inspection-meta
+    layout_properties:
+      grid_position: DATLAB,COLGXX
+  - name: date_picker
+    type: DatePicker
+    properties:
+      role: outlined
+    layout_properties:
+      grid_position: DATEPI,COLHXX
+  - name: start_button
+    type: Button
+    properties:
+      text: Open checklist
+      role: inspection-primary
+    layout_properties:
+      grid_position: ACTIONS,COLIXX
+  - name: home_button
+    type: Button
+    properties:
+      text: Home
+      role: inspection-secondary
+    layout_properties:
+      grid_position: ACTIONS,COLJXX
+  - name: dashboard_button
+    type: Button
+    properties:
+      text: Dashboard
+      role: inspection-secondary
+    layout_properties:
+      grid_position: ACTIONS,COLKXX
+container:
+  type: ColumnPanel
+  properties:
+    role: inspection-shell
 is_package: true

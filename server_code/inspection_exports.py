@@ -10,13 +10,17 @@ from .finding_notes import unpack_finding
 
 
 @anvil.server.callable
-def export_inspections_csv(facility=None):
+def export_inspections_csv(facility=None, facility_id=None):
   user = anvil.users.get_user()
   if not user:
     raise ValueError('Sign in to export inspection records.')
   criteria = {'completed': True}
   if user['role'] != 'admin':
     criteria['inspector'] = user
+  if facility_id:
+    facility = app_tables.facilities.get_by_id(facility_id)
+    if not facility:
+      raise ValueError('This facility is no longer available.')
   if facility:
     criteria['facility'] = facility
   names = {key: label for label, key in OPTIONS}

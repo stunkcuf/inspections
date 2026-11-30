@@ -1,28 +1,57 @@
 components:
-- layout_properties: {column: JKSDUP}
-  name: facility_label
-  properties: {}
+- name: facility_label
   type: Label
-- layout_properties: {column: VJQQOR}
-  name: item_label
-  properties: {}
+  properties:
+    text: ''
+    role: inspection-meta
+  layout_properties:
+    grid_position: TOPROW,COL000
+- name: status_label
   type: Label
-- layout_properties: {column: OKPMFE}
-  name: notes_label
-  properties: {}
+  properties:
+    text: ''
+    role: finding-status
+  layout_properties:
+    grid_position: TOPROW,COL001
+- name: item_label
   type: Label
-- layout_properties: {column: OJLQEN}
-  name: status_label
-  properties: {}
+  properties:
+    text: ''
+    role: inspection-item-title
+  layout_properties:
+    grid_position: ROW002,COL002
+- name: notes_label
   type: Label
-- event_bindings: {}
-  layout_properties: {column: RZQGBQ}
-  name: resolve_button
-  properties: {text: ✅ Resolve}
-  type: Button
-- layout_properties: {column: EBLKBK}
-  name: photo_image
-  properties: {}
-  type: Image
-container: {type: DataRowPanel}
+  properties:
+    text: ''
+    role: finding-notes
+  layout_properties:
+    grid_position: ROW003,COL003
+- name: actions
+  type: ColumnPanel
+  properties:
+    role: finding-actions
+  layout_properties:
+    grid_position: ROW004,COL004
+  components:
+  - name: photo_button
+    type: Button
+    properties:
+      text: View photo
+      role: inspection-secondary
+      visible: false
+    layout_properties:
+      grid_position: ACTROW,COL000
+  - name: resolve_button
+    type: Button
+    properties:
+      text: Resolve
+      role: inspection-secondary
+      visible: false
+    layout_properties:
+      grid_position: ACTROW,COL001
+container:
+  type: ColumnPanel
+  properties:
+    role: dashboard-record
 is_package: true

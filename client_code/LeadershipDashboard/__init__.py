@@ -1,80 +1,100 @@
 from ._anvil_designer import LeadershipDashboardTemplate
 from anvil import *
-import anvil.users
-import anvil.server
 import anvil.media
-import anvil.tables as tables
-from anvil.tables import app_tables
+import anvil.server
 
 
 class LeadershipDashboard(LeadershipDashboardTemplate):
+  PAGE_SIZE = 8
+
   def __init__(self, **properties):
     self.init_components(**properties)
-
-    if not anvil.users.get_user():
-      open_form('HomeForm')
-      return
-    facilities = list(app_tables.facilities.search())
-    self.facility_filter.items = [('All Facilities', None)] + [(f['name'], f) for f in facilities]
-    self.facility_filter.selected_value = None
-
+    self.data = None
     self.status_filter.items = [
-      ('Open findings', None),
-      ('Urgent Only', 'urgent'),
-      ('Needs Attention', 'needs_attention'),
-      ('Good', 'good')
+      ('Open findings', None), ('Urgent', 'urgent'),
+      ('Needs attention', 'needs_attention'), ('Good', 'good')
     ]
     self.status_filter.selected_value = None
+    self.finding_limit = self.inspection_limit = self.PAGE_SIZE
+    self.inspections_repeating.set_event_handler('x-record-changed', self.refresh)
+    self.issues_repeating.set_event_handler('x-record-changed', self.refresh)
 
-    current_user = anvil.users.get_user()
-    if current_user and current_user['role'] == 'admin':
-      self.assign_button.visible = True
+  def form_show(self, **event_args):
+    if self.data is None:
+      self.refresh()
 
-    self.load_data()
+  @handle('refresh_button', 'click')
+  def refresh(self, **event_args):
+    previous = self.facility_filter.selected_value
+    self.loading_label.text = 'Loading inspections…'
+    self.loading_label.visible = True
+    self.refresh_button.enabled = False
+    try:
+      self.data = anvil.server.call('dashboard_data')
+      self.facility_filter.items = [('All facilities', None)] + self.data['facilities']
+      self.facility_filter.selected_value = previous
+      self.assign_button.visible = self.data['admin']
+      self.loading_label.visible = False
+      self.render()
+    except Exception:
+      self.loading_label.text = 'Could not load the dashboard. Select Refresh to try again.'
+    finally:
+      self.refresh_button.enabled = True
 
-  def load_data(self):
-    inspections = list(app_tables.inspections.search(completed=True))
-    if self.facility_filter.selected_value:
-      inspections = [i for i in inspections if i['facility'] == self.facility_filter.selected_value]
+  @handle('facility_filter', 'change')
+  def facility_changed(self, **event_args):
+    self.filters_changed()
 
-    valid_inspections = [i for i in inspections if i['facility'] is not None]
-    self.inspections_repeating.items = valid_inspections
+  @handle('status_filter', 'change')
+  def status_changed(self, **event_args):
+    self.filters_changed()
 
-    all_items = list(app_tables.inspection_items.search())
-    valid_items = [item for item in all_items
-                   if item['inspection'] and item['inspection']['facility']
-                   and item['inspection']['completed'] and item['template_item'] and not item['resolved']]
+  def filters_changed(self):
+    self.finding_limit = self.inspection_limit = self.PAGE_SIZE
+    self.render()
 
-    if self.facility_filter.selected_value:
-      valid_items = [i for i in valid_items if i['inspection']['facility'] == self.facility_filter.selected_value]
+  def render(self):
+    if self.data is None:
+      return
+    facility = self.facility_filter.selected_value
+    status = self.status_filter.selected_value
+    inspections = [row for row in self.data['inspections'] if not facility or row['facility_id'] == facility]
+    statuses = (status,) if status else ('urgent', 'needs_attention')
+    findings = [row for row in self.data['findings']
+                if row['status'] in statuses and (not facility or row['facility_id'] == facility)]
+    self.inspections_repeating.items = inspections[:self.inspection_limit]
+    self.issues_repeating.items = findings[:self.finding_limit]
+    self.inspection_count.text = f'{len(inspections)} completed' if inspections else 'No completed inspections.'
+    self.finding_count.text = f'{len(findings)} matching results' if findings else 'No findings match these filters.'
+    self.more_inspections.visible = len(inspections) > self.inspection_limit
+    self.more_findings.visible = len(findings) > self.finding_limit
 
-    status_filter = self.status_filter.selected_value
-    if status_filter:
-      valid_items = [i for i in valid_items if i['status'] == status_filter]
-    else:
-      valid_items = [i for i in valid_items if i['status'] in ['urgent', 'needs_attention']]
+  @handle('more_inspections', 'click')
+  def show_more_inspections(self, **event_args):
+    self.inspection_limit += self.PAGE_SIZE
+    self.render()
 
-    self.issues_repeating.items = valid_items
+  @handle('more_findings', 'click')
+  def show_more_findings(self, **event_args):
+    self.finding_limit += self.PAGE_SIZE
+    self.render()
 
-  @handle("refresh_button", "click")
-  def refresh_button_click(self, **event_args):
-    self.load_data()
-
-  @handle("home_button", "click")
+  @handle('home_button', 'click')
   def home_button_click(self, **event_args):
     open_form('HomeForm')
 
-  @handle("new_inspection_button", "click")
+  @handle('new_inspection_button', 'click')
   def new_inspection_button_click(self, **event_args):
     open_form('StartInspectionForm')
 
-  @handle("assign_button", "click")
+  @handle('assign_button', 'click')
   def assign_button_click(self, **event_args):
     open_form('HomeForm.AssignInspectionForm')
 
   @handle('export_button', 'click')
   def export_button_click(self, **event_args):
     try:
-      anvil.media.download(anvil.server.call('export_inspections_csv', self.facility_filter.selected_value))
+      facility_id = self.facility_filter.selected_value
+      anvil.media.download(anvil.server.call('export_inspections_csv', facility_id=facility_id))
     except Exception as error:
       alert(str(error), title='Unable to export inspections')

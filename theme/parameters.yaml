@@ -345,3 +345,12 @@ roles:
 - {components: [Button], name: inspection-primary}
 - {components: [Button, FileLoader], name: inspection-secondary}
 - {components: [Button], name: inspection-danger}
+- {components: [ColumnPanel], name: dashboard-shell}
+- {components: [ColumnPanel], name: dashboard-list}
+- {components: [ColumnPanel], name: dashboard-record}
+- {components: [ColumnPanel], name: finding-actions}
+- {components: [Label], name: finding-notes}
+- {components: [Label], name: finding-status}
+- {components: [Label], name: finding-urgent}
+- {components: [Label], name: finding-needs_attention}
+- {components: [Label], name: finding-good}

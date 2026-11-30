@@ -29,13 +29,6 @@ class StartInspectionForm(StartInspectionFormTemplate):
       if assignment['completed_inspection']:
         open_form('InspectionForm', inspection=assignment['completed_inspection'])
         return
-    self.inspection_type_changed()
-
-  @handle('inspection_type_dropdown', 'change')
-  def inspection_type_changed(self, **event_args):
-    show_building = self.inspection_type_dropdown.selected_value == 'post_rain'
-    self.building_label.visible = show_building
-    self.building_input.visible = show_building
 
   @handle('start_button', 'click')
   def start_button_click(self, **event_args):
@@ -44,15 +37,10 @@ class StartInspectionForm(StartInspectionFormTemplate):
     if not all((facility, inspection_type, self.date_picker.date)):
       alert('Choose a facility, inspection type, and date.')
       return
-    building = (self.building_input.text or '').strip() if inspection_type == 'post_rain' else ''
-    if inspection_type == 'post_rain' and not building:
-      alert('Enter the building name.')
-      self.building_input.focus()
-      return
     self.start_button.enabled = False
     try:
       inspection = anvil.server.call(
-        'start_inspection_draft', facility, inspection_type, self.date_picker.date, building, self.assignment
+        'start_inspection_draft', facility, inspection_type, self.date_picker.date, assignment=self.assignment
       )
     except Exception as error:
       alert(str(error), title='Unable to start inspection')

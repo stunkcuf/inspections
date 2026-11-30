@@ -16,7 +16,7 @@ components:
   - name: intro
     type: Label
     properties:
-      text: Transfer asset snapshots using the ticket system CSV format.
+      text: Check a ticket-system asset CSV and download it in the same format.
       role: inspection-hero-meta
     layout_properties:
       grid_position: INTROA,COLBXX
@@ -30,7 +30,7 @@ components:
   - name: file_loader
     type: FileLoader
     properties:
-      text: Preview CSV import
+      text: Choose asset CSV
       file_types: .csv,text/csv
       role: inspection-secondary
     layout_properties:
@@ -38,7 +38,8 @@ components:
   - name: export_button
     type: Button
     properties:
-      text: Export asset CSV
+      text: Download checked CSV
+      enabled: false
       role: inspection-primary
     layout_properties:
       grid_position: BUTNAA,COLBXX

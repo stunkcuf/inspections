@@ -74,12 +74,6 @@ db_schema:
     - admin_ui: {order: 5, width: 200}
       name: checked_at
       type: datetime
-    - name: location
-      type: string
-    - name: severity
-      type: string
-    - name: follow_up
-      type: string
     - admin_ui: {order: -1, width: 200}
       name: inspection
       target: inspections
@@ -129,8 +123,6 @@ db_schema:
     - admin_ui: {order: 3, width: 200}
       name: inspection_date
       type: date
-    - name: building
-      type: string
     - admin_ui: {order: 5, width: 200}
       name: notes
       type: string
@@ -147,13 +139,6 @@ db_schema:
       type: bool
     server: full
     title: inspections
-  ticket_assets:
-    client: none
-    columns:
-    - {name: position, type: number}
-    - {name: values, type: simpleObject}
-    server: full
-    title: ticket_assets
   users:
     client: none
     columns:

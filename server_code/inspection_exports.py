@@ -6,6 +6,7 @@ from anvil.tables import app_tables
 
 from .asset_csv import csv_download
 from .inspection_workflow import OPTIONS
+from .finding_notes import unpack_finding
 
 
 @anvil.server.callable
@@ -27,16 +28,18 @@ def export_inspections_csv(facility=None):
       template = result['template_item']
       if not template or not result['status']:
         continue
+      details = (unpack_finding(result['notes']) if inspection['inspection_type'] == 'post_rain'
+                 else {'notes': result['notes'], 'location': '', 'severity': '', 'follow_up': ''})
       rows.append((
-        inspection.get_id(), site['name'] if site else '', inspection['building'],
+        inspection.get_id(), site['name'] if site else '',
         inspection['inspection_date'], (inspector['name'] or inspector['email']) if inspector else '',
         names.get(inspection['inspection_type'], inspection['inspection_type']),
         template['category'], template['item_description'], result['status'],
-        result['location'], result['severity'], result['notes'], result['follow_up'],
+        details['location'], details['severity'], details['notes'], details['follow_up'],
         result['photo'].name if result['photo'] else '', result['resolved'], result['resolution_notes'],
       ))
   return csv_download('inspections.csv', (
-    'Inspection ID', 'Facility', 'Building', 'Inspection Date', 'Inspector', 'Inspection Type',
+    'Inspection ID', 'Facility', 'Inspection Date', 'Inspector', 'Inspection Type',
     'Section', 'Item', 'Status', 'Location', 'Severity', 'Notes', 'Work Order or Follow-up',
     'Photo Filename', 'Resolved', 'Resolution Notes'
   ), rows, separator_line=True)

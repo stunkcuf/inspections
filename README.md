@@ -11,11 +11,12 @@ Below, you will find:
 
 ## Inspection and asset CSV workflows
 
-- Choose **Start inspection → Post-Rain Building Inspection**. The app installs the 33 checklist items when the first post-rain inspection starts. Enter the building and date, then record findings section by section. Use **Save & exit** to resume later from Home.
-- Administrators can open **Asset CSV** from Home, preview a ticket-system export, and replace the app's asset snapshot. The import keeps the original ten columns, row order, blank fields, and duplicate rows. Export uses the same format, including the `sep=,` preamble. The app does not write to the ticket system.
-- **Export inspections CSV** on the dashboard downloads completed checklist results, one row per item. It respects the facility filter. It includes photo filenames; photo files remain attached in the app.
+- Choose **Start inspection → Post-Rain Building Inspection**, then select a facility and date. The app installs the 33 checklist items in the existing templates table when the first post-rain inspection starts.
+- Record the exact location, severity, and photo for each deficiency. The app stores the finding details in the existing inspection item notes and attaches the photo in the existing photo field. Use **Save & exit** to resume later from Home.
+- Administrators can open **Asset CSV** from Home to check a ticket-system export and download it for transfer. The app preserves the original ten columns, row order, blank fields, and duplicate rows. The ticket system remains the asset record.
+- **Export inspections CSV** on the dashboard downloads completed results with one row per checklist item, including separate location, severity, and follow-up columns. It respects the facility filter and includes photo filenames.
 
-Apply the updated `anvil.yaml` Data Tables schema to the target Anvil environment before using the update. It adds the `ticket_assets` table, an inspection building field, and three inspection-item fields. No upload of the original asset export or manual checklist seeding is required to publish the code.
+This update uses the original Anvil Data Tables schema and requires no new tables or columns.
 
 ## Opening this app in Anvil and getting it online
 

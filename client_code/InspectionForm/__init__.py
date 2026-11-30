@@ -26,7 +26,7 @@ class InspectionForm(InspectionFormTemplate):
         inspection['inspection_type'], inspection['inspection_type'].replace('_', ' ').title()
       )
     )
-    details = [inspection['facility']['name'], inspection['building'], data['inspector']]
+    details = [inspection['facility']['name'], data['inspector']]
     if inspection['inspection_date']:
       details.append(inspection['inspection_date'].strftime('%b %d, %Y'))
     self.facility_label.text = '  ·  '.join(value for value in details if value)
@@ -38,11 +38,7 @@ class InspectionForm(InspectionFormTemplate):
     for template in sorted(data['templates'], key=lambda row: row['order'] or 0):
       categories.setdefault(template['category'], []).append(template)
     self.categories = list(categories.items()) if self.post_rain else sorted(categories.items())
-    for row in data['items']:
-      if row['template_item']:
-        self.responses[row['template_item'].get_id()] = {
-          name: row[name] for name in ('status', 'notes', 'photo', 'location', 'severity', 'follow_up')
-        }
+    self.responses = data['responses']
     if not self.categories:
       alert('No checklist items apply to this inspection.')
       open_form('HomeForm')

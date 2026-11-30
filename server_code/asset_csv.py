@@ -5,9 +5,7 @@ import io
 
 import anvil
 import anvil.server
-import anvil.tables
 import anvil.users
-from anvil.tables import app_tables
 
 
 COLUMNS = (
@@ -48,33 +46,15 @@ def parse_assets(media):
 
 
 @anvil.server.callable
-def asset_csv_preview(media):
+def prepare_asset_csv(media):
   require_admin()
   rows = parse_assets(media)
   return {
-    'incoming': len(rows), 'existing': len(list(app_tables.ticket_assets.search())),
+    'assets': len(rows),
     'locations': len({row[3] for row in rows if row[3]}),
     'missing_serials': sum(not row[2].strip() for row in rows),
+    'file': csv_download('assets.csv', COLUMNS, rows, separator_line=True),
   }
-
-
-@anvil.server.callable
-@anvil.tables.in_transaction
-def replace_asset_csv(media):
-  require_admin()
-  rows = parse_assets(media)
-  for asset in app_tables.ticket_assets.search():
-    asset.delete()
-  for position, values in enumerate(rows):
-    app_tables.ticket_assets.add_row(position=position, values=values)
-  return len(rows)
-
-
-@anvil.server.callable
-def export_asset_csv():
-  require_admin()
-  assets = app_tables.ticket_assets.search(anvil.tables.order_by('position'))
-  return csv_download('assets.csv', COLUMNS, (row['values'] for row in assets), separator_line=True)
 
 
 def csv_download(filename, columns, rows, separator_line=False):

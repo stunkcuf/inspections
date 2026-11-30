@@ -108,10 +108,9 @@ class HomeForm(HomeFormTemplate):
     for data in self.incomplete_data:
       inspection = data['inspection']
       facility = inspection['facility']['name']
-      building = inspection['building']
       name = inspection['inspection_type'].replace('_', ' ').title()
       date = inspection['inspection_date']
-      label = ' · '.join(str(value) for value in (facility, building, name, date) if value)
+      label = ' · '.join(str(value) for value in (facility, name, date) if value)
       choices.append((label, inspection))
     if len(choices) == 1:
       selected = choices[0][1]

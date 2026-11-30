@@ -8,6 +8,7 @@ import anvil.users
 from anvil.tables import app_tables
 
 from .post_rain import CHECKLIST, GUIDANCE
+from .finding_notes import pack_finding, unpack_finding
 
 
 OPTIONS = [
@@ -59,7 +60,7 @@ def seed_post_rain():
 
 @anvil.server.callable
 @anvil.tables.in_transaction
-def start_inspection_draft(facility, inspection_type, inspection_date, building='', assignment=None):
+def start_inspection_draft(facility, inspection_type, inspection_date, assignment=None):
   user = current_user()
   if assignment is not None:
     assignment = app_tables.assigned_inspections.get_by_id(assignment.get_id())
@@ -71,16 +72,13 @@ def start_inspection_draft(facility, inspection_type, inspection_date, building=
     inspection_type = assignment['inspection_type']
   if inspection_type not in dict((key, label) for label, key in OPTIONS) or not facility:
     raise ValueError("Choose a facility and inspection type.")
-  building = (building or '').strip()
   if inspection_type == 'post_rain':
-    if not building:
-      raise ValueError("Enter the building name.")
     seed_post_rain()
   if not list(app_tables.inspection_templates.search(inspection_type=inspection_type)):
     raise ValueError("This inspection type has no checklist items. Contact your administrator.")
   inspection = app_tables.inspections.add_row(
     facility=facility, inspection_type=inspection_type, inspection_date=inspection_date,
-    building=building or None, inspector=user, completed=False
+    inspector=user, completed=False
   )
   if assignment:
     assignment.update(status='in_progress', completed_inspection=inspection)
@@ -98,9 +96,16 @@ def owned_inspection(inspection):
 @anvil.server.callable
 def load_inspection_draft(inspection):
   inspection = owned_inspection(inspection)
+  responses = {}
+  for item in app_tables.inspection_items.search(inspection=inspection):
+    if item['template_item']:
+      fields = {'status': item['status'], 'photo': item['photo'], 'notes': item['notes']}
+      if inspection['inspection_type'] == 'post_rain':
+        fields.update(unpack_finding(item['notes']))
+      responses[item['template_item'].get_id()] = fields
   return {
     'templates': applicable_templates(inspection),
-    'items': list(app_tables.inspection_items.search(inspection=inspection)),
+    'responses': responses,
     'guidance': GUIDANCE if inspection['inspection_type'] == 'post_rain' else '',
     'inspector': inspection['inspector']['name'] or inspection['inspector']['email'],
   }
@@ -135,8 +140,9 @@ def save_inspection_draft(inspection, responses, complete=False):
     raise ValueError("Select a result for every checklist item before submitting.")
 
   for key, response in responses.items():
-    fields = {field: response.get(field) for field in
-              ('status', 'notes', 'photo', 'location', 'severity', 'follow_up')}
+    fields = {field: response.get(field) for field in ('status', 'notes', 'photo')}
+    if is_post_rain:
+      fields['notes'] = pack_finding(response)
     if not any(fields.values()):
       if key in existing:
         existing[key].delete()
@@ -150,10 +156,10 @@ def save_inspection_draft(inspection, responses, complete=False):
   if complete:
     if is_post_rain:
       for item in app_tables.inspection_items.search(inspection=inspection):
-        if item['status'] in ('needs_attention', 'urgent') and not (
-          (item['location'] or '').strip() and item['severity'] and item['photo']
-        ):
-          raise ValueError("Add the exact location, severity, and a photo for each deficiency.")
+        if item['status'] in ('needs_attention', 'urgent'):
+          finding = unpack_finding(item['notes'])
+          if not (finding['location'].strip() and finding['severity'] and item['photo']):
+            raise ValueError("Add the exact location, severity, and a photo for each deficiency.")
     inspection['completed'] = True
     assignment = app_tables.assigned_inspections.get(completed_inspection=inspection)
     if assignment:

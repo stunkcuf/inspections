@@ -27,11 +27,7 @@ class RowTemplate2(RowTemplate2Template):
         facility_name = self.item['inspection']['facility']['name']
         item_description = self.item['template_item']['item_description']
         status = self.item['status'].replace('_', ' ').title()
-        details = [
-          self.item['inspection']['building'], self.item['location'],
-          self.item['severity'], self.item['follow_up'], self.item['notes']
-        ]
-        notes = '\n'.join(value for value in details if value) or 'No notes'
+        notes = self.item['notes'] or 'No notes'
 
         # Set labels with correct names
         self.facility_label.text = facility_name

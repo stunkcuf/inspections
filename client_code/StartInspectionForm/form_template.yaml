@@ -53,20 +53,6 @@ components:
       role: outlined
     layout_properties:
       grid_position: TYPDRO,COLDXX
-  - name: building_label
-    type: Label
-    properties:
-      text: Building
-      role: inspection-meta
-    layout_properties:
-      grid_position: BLDLAB,COLEXX
-  - name: building_input
-    type: TextBox
-    properties:
-      placeholder: Building name
-      role: outlined
-    layout_properties:
-      grid_position: BLDINP,COLFXX
   - name: date_label
     type: Label
     properties:

@@ -21,8 +21,6 @@ def ticket_email(item):
   lines += [f'Priority: {item["status"].replace("_", " ").capitalize()}', f'Finding: {finding}']
   if item['notes'].strip():
     lines += ['', item['notes'].strip()]
-  if item['has_photo']:
-    lines += ['', 'Please attach the photo from this finding before sending.']
   body = '\r\n'.join('\n'.join(lines).splitlines())
   encode = anvil.js.window.encodeURIComponent
   return f'mailto:{TICKET_ADDRESS}?subject={encode(subject)}&body={encode(body)}'

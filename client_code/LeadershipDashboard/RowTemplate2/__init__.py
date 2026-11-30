@@ -1,6 +1,31 @@
 from ._anvil_designer import RowTemplate2Template
 from anvil import *
+import anvil.js
+import anvil.media
 import anvil.server
+
+
+TICKET_ADDRESS = 'support@umhs.jitbit.com'
+
+
+def ticket_email(item):
+  facility = item['facility'] or 'Unknown facility'
+  finding = item['item'] or 'Maintenance finding'
+  subject = ' '.join(f'{facility} - {finding}'.split())
+  lines = [
+    f'Facility: {facility}',
+    f'Inspection: {item["inspection_type"]}',
+  ]
+  if item['inspection_date']:
+    lines.append(f'Inspection date: {item["inspection_date"]}')
+  lines += [f'Priority: {item["status"].replace("_", " ").capitalize()}', f'Finding: {finding}']
+  if item['notes'].strip():
+    lines += ['', item['notes'].strip()]
+  if item['has_photo']:
+    lines += ['', 'Please attach the photo from this finding before sending.']
+  body = '\r\n'.join('\n'.join(lines).splitlines())
+  encode = anvil.js.window.encodeURIComponent
+  return f'mailto:{TICKET_ADDRESS}?subject={encode(subject)}&body={encode(body)}'
 
 
 class RowTemplate2(RowTemplate2Template):
@@ -16,8 +41,13 @@ class RowTemplate2(RowTemplate2Template):
     self.status_label.text = item['status'].replace('_', ' ').capitalize()
     self.status_label.role = ['finding-status', 'finding-' + item['status']]
     self.photo_button.visible = item['has_photo']
-    self.resolve_button.visible = item['admin'] and item['status'] != 'good'
-    self.actions.visible = self.photo_button.visible or self.resolve_button.visible
+    self.ticket_button.visible = item['status'] in ('urgent', 'needs_attention')
+    self.resolve_button.visible = item['admin'] and self.ticket_button.visible
+    self.actions.visible = self.photo_button.visible or self.ticket_button.visible
+
+  @handle('ticket_button', 'click')
+  def ticket_button_click(self, **event_args):
+    anvil.js.window.location.href = ticket_email(self.item)
 
   @handle('photo_button', 'click')
   def photo_button_click(self, **event_args):
@@ -28,7 +58,10 @@ class RowTemplate2(RowTemplate2Template):
         alert('This finding no longer has a photo.')
         return
       image = Image(source=photo, height=430, display_mode='shrink_to_fit')
-      alert(image, title='Finding photo', large=True, buttons=[('Close', None)])
+      download = alert(image, title='Finding photo', large=True,
+                       buttons=[('Close', False), ('Download photo', True)])
+      if download:
+        anvil.media.download(photo)
     except Exception as error:
       alert(str(error), title='Could not load photo')
     finally:

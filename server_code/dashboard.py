@@ -44,6 +44,7 @@ def dashboard_data():
         findings.append({
           'id': item.get_id(), 'facility_id': summary['facility_id'], 'facility': summary['facility'],
           'item': template['item_description'], 'notes': item['notes'] or '',
+          'inspection_type': summary['type'], 'inspection_date': summary['date'],
           'status': item['status'], 'has_photo': bool(item['photo']), 'admin': is_admin,
         })
   for key, summary in inspections.items():

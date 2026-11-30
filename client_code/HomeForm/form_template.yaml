@@ -1,61 +1,108 @@
 components:
-- components:
-  - components:
-    - components:
-      - event_bindings: {}
-        layout_properties: {grid_position: 'IQXUVS,DPEMZJ'}
-        name: inspection_button
-        properties: {text: Start Inspection}
-        type: Button
-      - event_bindings: {}
-        layout_properties: {grid_position: 'IQXUVS,NLZTLJ'}
-        name: dashboard_button
-        properties: {text: View Dashboard}
-        type: Button
-      - event_bindings: {}
-        layout_properties: {grid_position: 'IQXUVS,OTMZRH'}
-        name: logout_button
-        properties: {text: Logout}
-        type: Button
-      layout_properties: {}
-      name: content_card
-      properties: {role: outlined-card}
-      type: ColumnPanel
-    - event_bindings: {}
-      layout_properties: {}
-      name: asset_management_button
-      properties: {align: left, text: 📋 Asset Management}
-      type: Button
-    layout_properties: {grid_position: 'VNKIZS,UHRUMZ'}
-    name: nav_panel
-    properties: {}
-    type: FlowPanel
-  - layout_properties: {grid_position: 'TRWICU,UIUSTO'}
-    name: resume_inspection_button
-    properties: {text: ▶️ Resume Incomplete Inspection}
-    type: Button
-  - layout_properties: {grid_position: 'XEZAAC,YLYXNZ'}
-    name: start_assignment_button
-    properties: {text: ▶️ Start Assignment, visible: false}
-    type: Button
-  layout_properties: {slot: default}
-  name: content_panel
-  properties: {col_widths: '{}'}
+- name: hero
   type: ColumnPanel
-- components:
-  - layout_properties: {}
-    name: welcome_label
-    properties: {}
+  properties:
+    role: inspection-hero
+  layout_properties:
+    grid_position: HERORO,COLAXX
+  components:
+  - name: label_1
     type: Label
-  layout_properties: {slot: nav-right}
-  name: navbar_links
-  properties: {}
-  type: FlowPanel
-- layout_properties: {slot: title}
-  name: label_1
-  properties: {text: UMCHS Facility Maintenance System}
-  type: Label
+    properties:
+      text: Facility Inspections
+      role: inspection-hero-title
+    layout_properties:
+      grid_position: TITLER,COLAXX
+  - name: welcome_label
+    type: Label
+    properties:
+      text: ''
+      role: inspection-hero-meta
+    layout_properties:
+      grid_position: WELCOM,COLBXX
+- name: work
+  type: ColumnPanel
+  properties:
+    role: inspection-card
+  layout_properties:
+    grid_position: WORKRO,COLBXX
+  components:
+  - name: work_title
+    type: Label
+    properties:
+      text: Inspection workspace
+      role: inspection-section
+    layout_properties:
+      grid_position: WORKTI,COLAXX
+  - name: inspection_button
+    type: Button
+    properties:
+      text: Start inspection
+      role: inspection-primary
+    layout_properties:
+      grid_position: STARTW,COLBXX
+  - name: resume_inspection_button
+    type: Button
+    properties:
+      text: Resume draft
+      role: inspection-secondary
+      visible: false
+    layout_properties:
+      grid_position: STARTW,COLCXX
+  - name: start_assignment_button
+    type: Button
+    properties:
+      text: Start assignment
+      role: inspection-secondary
+      visible: false
+    layout_properties:
+      grid_position: STARTW,COLDXX
+- name: records
+  type: ColumnPanel
+  properties:
+    role: inspection-card
+  layout_properties:
+    grid_position: RECORS,COLCXX
+  components:
+  - name: records_title
+    type: Label
+    properties:
+      text: Records & tools
+      role: inspection-section
+    layout_properties:
+      grid_position: RECTIT,COLAXX
+  - name: dashboard_button
+    type: Button
+    properties:
+      text: View dashboard
+      role: inspection-secondary
+    layout_properties:
+      grid_position: TOOLSX,COLBXX
+  - name: asset_management_button
+    type: Button
+    properties:
+      text: Asset CSV
+      role: inspection-secondary
+      visible: false
+    layout_properties:
+      grid_position: TOOLSX,COLCXX
+  - name: logout_button
+    type: Button
+    properties:
+      text: Sign out
+      role: inspection-secondary
+    layout_properties:
+      grid_position: TOOLSX,COLDXX
+  - name: inventory_button
+    type: Button
+    layout_properties:
+      grid_position: TOOLSX,COLEXX
+    properties:
+      text: Asset inventory
+      role: inspection-secondary
+      visible: false
 container:
-  properties: {html: '', visible: true}
-  type: HtmlTemplate
+  type: ColumnPanel
+  properties:
+    role: inspection-shell
 is_package: true

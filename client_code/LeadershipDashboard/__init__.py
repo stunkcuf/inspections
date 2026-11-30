@@ -2,6 +2,7 @@ from ._anvil_designer import LeadershipDashboardTemplate
 from anvil import *
 import anvil.users
 import anvil.server
+import anvil.media
 import anvil.tables as tables
 from anvil.tables import app_tables
 
@@ -10,12 +11,15 @@ class LeadershipDashboard(LeadershipDashboardTemplate):
   def __init__(self, **properties):
     self.init_components(**properties)
 
+    if not anvil.users.get_user():
+      open_form('HomeForm')
+      return
     facilities = list(app_tables.facilities.search())
     self.facility_filter.items = [('All Facilities', None)] + [(f['name'], f) for f in facilities]
     self.facility_filter.selected_value = None
 
     self.status_filter.items = [
-      ('All Items', None),
+      ('Open findings', None),
       ('Urgent Only', 'urgent'),
       ('Needs Attention', 'needs_attention'),
       ('Good', 'good')
@@ -39,7 +43,7 @@ class LeadershipDashboard(LeadershipDashboardTemplate):
     all_items = list(app_tables.inspection_items.search())
     valid_items = [item for item in all_items
                    if item['inspection'] and item['inspection']['facility']
-                   and item['template_item'] and not item['resolved']]
+                   and item['inspection']['completed'] and item['template_item'] and not item['resolved']]
 
     if self.facility_filter.selected_value:
       valid_items = [i for i in valid_items if i['inspection']['facility'] == self.facility_filter.selected_value]
@@ -67,3 +71,10 @@ class LeadershipDashboard(LeadershipDashboardTemplate):
   @handle("assign_button", "click")
   def assign_button_click(self, **event_args):
     open_form('HomeForm.AssignInspectionForm')
+
+  @handle('export_button', 'click')
+  def export_button_click(self, **event_args):
+    try:
+      anvil.media.download(anvil.server.call('export_inspections_csv', self.facility_filter.selected_value))
+    except Exception as error:
+      alert(str(error), title='Unable to export inspections')

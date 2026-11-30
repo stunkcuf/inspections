@@ -331,3 +331,17 @@ roles:
   name: outlined-error
 - components: [TextBox, TextArea, DatePicker, DropDown]
   name: input-error
+- {components: [ColumnPanel], name: inspection-shell}
+- {components: [ColumnPanel], name: inspection-hero}
+- {components: [ColumnPanel], name: inspection-card}
+- {components: [ColumnPanel], name: inspection-item}
+- {components: [ColumnPanel], name: inspection-actions}
+- {components: [Label], name: inspection-hero-title}
+- {components: [Label], name: inspection-hero-meta}
+- {components: [Label], name: inspection-meta}
+- {components: [Label], name: inspection-progress}
+- {components: [Label], name: inspection-section}
+- {components: [Label], name: inspection-item-title}
+- {components: [Button], name: inspection-primary}
+- {components: [Button, FileLoader], name: inspection-secondary}
+- {components: [Button], name: inspection-danger}

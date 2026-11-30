@@ -1,35 +1,103 @@
 components:
-- layout_properties: {grid_position: 'YCKDEL,SFPYVX'}
-  name: facility_label
-  properties: {}
-  type: Label
-- event_bindings: {}
-  layout_properties: {grid_position: 'YCKDEL,AAMONY'}
-  name: back_button
-  properties: {text: Back}
-  type: Button
-- event_bindings: {}
-  layout_properties: {grid_position: 'YCKDEL,FSXRIH'}
-  name: cancel_button
-  properties: {text: ❌ Cancel Inspection}
-  type: Button
-- event_bindings: {}
-  layout_properties: {grid_position: 'YCKDEL,ZWWWXX'}
-  name: home_button
-  properties: {text: Home}
-  type: Button
-- layout_properties: {grid_position: 'IOQNEM,MHEUSI'}
-  name: inspection_type_label
-  properties: {}
-  type: Label
-- layout_properties: {grid_position: 'PFHKTB,PTVUSG'}
-  name: checklist_panel
-  properties: {}
+- name: hero
   type: ColumnPanel
-- event_bindings: {}
-  layout_properties: {grid_position: 'HTNPBE,KTINVE'}
-  name: submit_button
-  properties: {text: Submit}
-  type: Button
-container: {type: ColumnPanel}
+  properties:
+    role: inspection-hero
+  layout_properties:
+    grid_position: HERORO,COLAXX
+  components:
+  - name: inspection_type_label
+    type: Label
+    properties:
+      text: ''
+      role: inspection-hero-title
+    layout_properties:
+      grid_position: TITLER,COLAXX
+  - name: facility_label
+    type: Label
+    properties:
+      text: ''
+      role: inspection-hero-meta
+    layout_properties:
+      grid_position: FACROW,COLBXX
+- name: overview
+  type: ColumnPanel
+  properties:
+    role: inspection-card
+  layout_properties:
+    grid_position: OVERVW,COLBXX
+  components:
+  - name: progress_label
+    type: Label
+    properties:
+      text: ''
+      role: inspection-progress
+    layout_properties:
+      grid_position: PROGRE,COLAXX
+  - name: section_label
+    type: Label
+    properties:
+      text: ''
+      role: inspection-section
+    layout_properties:
+      grid_position: SECROW,COLBXX
+  - name: guidance_button
+    type: Button
+    properties:
+      text: View inspection guidance
+      role: inspection-secondary
+    layout_properties:
+      grid_position: GUIDER,COLCXX
+  - name: escalation_label
+    type: Label
+    layout_properties:
+      grid_position: ESCALA,COLDXX
+    properties:
+      role: inspection-meta
+      text: Notify the Director of Operations immediately for active leaks, electrical
+        hazards, standing water, structural or mold concerns, or significant erosion.
+- name: checklist_panel
+  type: ColumnPanel
+  properties: {}
+  layout_properties:
+    grid_position: CHECKR,COLCXX
+- name: actions
+  type: ColumnPanel
+  properties:
+    role: inspection-actions
+  layout_properties:
+    grid_position: ACTROW,COLDXX
+  components:
+  - name: back_button
+    type: Button
+    properties:
+      text: Previous section
+      role: inspection-secondary
+    layout_properties:
+      grid_position: PAGING,COLAXX
+  - name: submit_button
+    type: Button
+    properties:
+      text: Next section
+      role: inspection-primary
+    layout_properties:
+      grid_position: PAGING,COLBXX
+  - name: home_button
+    type: Button
+    properties:
+      text: Save & exit
+      role: inspection-secondary
+    layout_properties:
+      grid_position: DRAFTS,COLCXX
+  - name: cancel_button
+    type: Button
+    properties:
+      text: Discard draft
+      role: inspection-danger
+    layout_properties:
+      grid_position: DRAFTS,COLDXX
+container:
+  type: ColumnPanel
+  properties:
+    role: inspection-shell
 is_package: true

@@ -27,7 +27,10 @@ class RowTemplate1(RowTemplate1Template):
       try:
         # Try to access the data
         facility_name = self.item['facility']['name']
-        inspection_type = self.item['inspection_type'].replace('_', ' ').title()
+        if self.item['building']:
+          facility_name = f"{facility_name} · {self.item['building']}"
+        inspection_type = ('Post-Rain Building Inspection' if self.item['inspection_type'] == 'post_rain'
+                           else self.item['inspection_type'].replace('_', ' ').title())
         inspection_date = self.item['inspection_date'].strftime('%Y-%m-%d') if self.item['inspection_date'] else 'N/A'
 
         # Count items

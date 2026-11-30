@@ -30,14 +30,7 @@ class AssignInspectionForm(AssignInspectionFormTemplate):
     self.facility_dropdown.items = [(f['name'], f) for f in facilities]
 
     # Set inspection types
-    self.inspection_type_dropdown.items = [
-      ('Weekly Walkthrough', 'weekly'),
-      ('Monthly Inspection', 'monthly'),
-      ('Seasonal - Summer', 'seasonal_summer'),
-      ('Seasonal - Fall', 'seasonal_fall'),
-      ('Seasonal - Winter', 'seasonal_winter'),
-      ('Seasonal - Spring', 'seasonal_spring')
-    ]
+    self.inspection_type_dropdown.items = anvil.server.call('inspection_type_options')
 
   @handle("assign_button", "click")
   def assign_button_click(self, **event_args):

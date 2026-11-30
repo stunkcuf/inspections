@@ -473,6 +473,8 @@ def is_user_admin(user):
 @anvil.server.callable
 def get_all_users():
   """Return list of (email, user_row) for dropdowns"""
+  if not is_user_admin(anvil.users.get_user()):
+    raise ValueError("Only administrators can list inspectors.")
   users = list(app_tables.users.search())
   return [(u['email'] or "No email", u) for u in users]
 
@@ -480,6 +482,8 @@ def get_all_users():
 def assign_inspection(assigned_to, facility, inspection_type, due_date, notes=""):
   """Assign an inspection task to a user"""
   current_user = anvil.users.get_user()
+  if not is_user_admin(current_user):
+    raise ValueError("Only administrators can assign inspections.")
 
   # Validate due date is not in the past
   if due_date < datetime.date.today():
@@ -503,7 +507,9 @@ def assign_inspection(assigned_to, facility, inspection_type, due_date, notes=""
 @anvil.server.callable
 def get_my_assignments(user_obj):
   """Get assignments for a specific user"""
-  # Get all assignments for this user
+  user_obj = anvil.users.get_user()
+  if not user_obj:
+    return []
   assignments = list(app_tables.assigned_inspections.search(
     user=user_obj
   ))
@@ -576,8 +582,11 @@ def delete_assignment(assignment):
 @anvil.server.callable
 def get_incomplete_inspections(user):
   """Get all incomplete inspections for a user with item counts"""
+  current_user = anvil.users.get_user()
+  if not current_user:
+    return []
   incomplete = list(app_tables.inspections.search(
-    inspector=user,
+    inspector=current_user,
     completed=False
   ))
 
@@ -586,8 +595,7 @@ def get_incomplete_inspections(user):
   for insp in incomplete:
     items_count = len(list(app_tables.inspection_items.search(inspection=insp)))
 
-    # Only include if it has saved items
-    if items_count > 0:
+    if items_count > 0 or insp['inspection_type'] == 'post_rain' or app_tables.assigned_inspections.get(completed_inspection=insp):
       result.append({
         'inspection': insp,
         'items_saved': items_count
@@ -601,14 +609,9 @@ def get_incomplete_inspections(user):
 @anvil.server.callable
 def delete_incomplete_inspection(inspection):
   """Delete an incomplete inspection and all its items"""
-  # Delete all items first
-  for item in app_tables.inspection_items.search(inspection=inspection):
-    item.delete()
-
-  # Delete the inspection
-  inspection.delete()
-
-  return "Incomplete inspection deleted"
+  from .inspection_workflow import discard_inspection_draft
+  discard_inspection_draft(inspection)
+  return 'Incomplete inspection deleted'
 
 # ════════════════════════════════════════════════════════════════════════
 # PHOTO FUNCTIONS

@@ -1,95 +1,70 @@
 from ._anvil_designer import StartInspectionFormTemplate
 from anvil import *
 import anvil.server
-import anvil.tables as tables
-from anvil.tables import app_tables
 import anvil.users
+from anvil.tables import app_tables
 import datetime
+
 
 class StartInspectionForm(StartInspectionFormTemplate):
   def __init__(self, assignment=None, **properties):
-    """Initialize start inspection form
-    
-    Args:
-        assignment: Optional assignment to pre-populate form with
-    """
     self.init_components(**properties)
+    if not anvil.users.get_user():
+      open_form('HomeForm')
+      return
 
-    # Require login
-    self.user = anvil.users.get_user()
-    if not self.user:
-      anvil.users.login_with_form()
-      self.user = anvil.users.get_user()
-      if not self.user:
-        open_form('HomeForm')
-        return
-
-    # Load facilities into dropdown
-    facilities = app_tables.facilities.search()
-    self.facility_dropdown.items = [(f['name'], f) for f in facilities]
-
-    # Set inspection types - ONLY types with templates
-    self.inspection_type_dropdown.items = [
-      ('Weekly Walkthrough', 'weekly'),
-      ('Monthly Inspection', 'monthly'),
-      ('Seasonal - Summer', 'seasonal_summer'),
-      ('Seasonal - Fall', 'seasonal_fall'),
-      ('Seasonal - Winter', 'seasonal_winter'),
-      ('Seasonal - Spring', 'seasonal_spring'),
-    ]
-
-    # Pre-populate from assignment if provided
     self.assignment = assignment
+    facilities = sorted(app_tables.facilities.search(), key=lambda row: (row['name'] or '').lower())
+    self.facility_dropdown.items = [('Select a facility', None)] + [(row['name'], row) for row in facilities]
+    self.inspection_type_dropdown.items = [('Select an inspection type', None)] + anvil.server.call('inspection_type_options')
+    self.facility_dropdown.selected_value = None
+    self.inspection_type_dropdown.selected_value = None
+    self.date_picker.date = datetime.date.today()
+
     if assignment:
       self.facility_dropdown.selected_value = assignment['facility']
       self.inspection_type_dropdown.selected_value = assignment['inspection_type']
-      self.start_button.text = "▶️ Start Assignment"
-
-      # Disable dropdowns so user can't change assignment details
       self.facility_dropdown.enabled = False
       self.inspection_type_dropdown.enabled = False
+      if assignment['completed_inspection']:
+        open_form('InspectionForm', inspection=assignment['completed_inspection'])
+        return
+    self.inspection_type_changed()
 
-      # Show assignment info
-      due_date = assignment['due_date'].strftime('%m/%d/%Y') if assignment['due_date'] else 'No due date'
-      Notification(
-        f"Starting assignment:\n{assignment['facility']['name']} - {assignment['inspection_type'].replace('_', ' ').title()}\nDue: {due_date}",
-        style="info",
-        timeout=5
-      ).show()
+  @handle('inspection_type_dropdown', 'change')
+  def inspection_type_changed(self, **event_args):
+    show_building = self.inspection_type_dropdown.selected_value == 'post_rain'
+    self.building_label.visible = show_building
+    self.building_input.visible = show_building
 
-  @handle("start_button", "click")
+  @handle('start_button', 'click')
   def start_button_click(self, **event_args):
-    """Start inspection - creates inspection record and opens checklist"""
-    # Validate selections
-    if not self.facility_dropdown.selected_value:
-      alert("Please select a facility")
+    facility = self.facility_dropdown.selected_value
+    inspection_type = self.inspection_type_dropdown.selected_value
+    if not all((facility, inspection_type, self.date_picker.date)):
+      alert('Choose a facility, inspection type, and date.')
       return
-
-    if not self.inspection_type_dropdown.selected_value:
-      alert("Please select an inspection type")
+    building = (self.building_input.text or '').strip() if inspection_type == 'post_rain' else ''
+    if inspection_type == 'post_rain' and not building:
+      alert('Enter the building name.')
+      self.building_input.focus()
       return
+    self.start_button.enabled = False
+    try:
+      inspection = anvil.server.call(
+        'start_inspection_draft', facility, inspection_type, self.date_picker.date, building, self.assignment
+      )
+    except Exception as error:
+      alert(str(error), title='Unable to start inspection')
+      return
+    finally:
+      self.start_button.enabled = True
+    open_form('InspectionForm', inspection=inspection)
 
-    # Create new inspection record
-    inspection = app_tables.inspections.add_row(
-      facility=self.facility_dropdown.selected_value,
-      inspection_type=self.inspection_type_dropdown.selected_value,
-      inspection_date=datetime.datetime.now().date(),
-      inspector=self.user,
-      completed=False
-    )
-
-    # Open inspection form with assignment context
-    if self.assignment:
-      open_form('InspectionForm', inspection=inspection, assignment=self.assignment)
-    else:
-      open_form('InspectionForm', inspection=inspection)
-
-  @handle("home_button", "click")
+  @handle('home_button', 'click')
   def home_button_click(self, **event_args):
-    """Go to home"""
     open_form('HomeForm')
 
-  @handle("dashboard_button", "click")
+  @handle('dashboard_button', 'click')
   def dashboard_button_click(self, **event_args):
-    """Go to dashboard"""
     open_form('LeadershipDashboard')

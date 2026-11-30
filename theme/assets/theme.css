@@ -472,3 +472,64 @@ input[type="submit"] {
   }
   .anvil-role-inspection-shell .btn { width: 100%; }
 }
+
+/* Inspection dashboard */
+.anvil-role-dashboard-shell {
+  box-sizing: border-box;
+  width: min(100%, 1024px);
+  margin: 0 auto;
+  padding: clamp(12px, 4vw, 32px);
+  color: #142b35;
+  font-family: system-ui, sans-serif;
+}
+.anvil-role-dashboard-list {
+  padding: 6px 0 14px;
+  margin: 0 0 16px;
+}
+.anvil-role-dashboard-record {
+  background: #fff;
+  border: 1px solid #dce7e7;
+  border-radius: 12px;
+  margin: 6px 0;
+  padding: 8px 14px;
+  overflow-wrap: anywhere;
+}
+.anvil-role-dashboard-shell :is(.anvil-role-inspection-primary, .anvil-role-inspection-secondary, .anvil-role-inspection-danger) .btn {
+  min-height: 44px;
+  border: 1px solid #bcced0;
+  border-radius: 9px;
+  padding: 8px 14px;
+  background: #fff;
+  color: #153b45;
+  font-weight: 650;
+  white-space: normal;
+}
+.anvil-role-dashboard-shell .anvil-role-inspection-primary .btn {
+  border-color: #0b6860;
+  background: #0b6860;
+  color: #fff;
+}
+.anvil-role-dashboard-shell .anvil-role-inspection-danger .btn { color: #9c2929; }
+.anvil-role-dashboard-shell .btn:focus-visible {
+  outline: 3px solid #197d73;
+  outline-offset: 2px;
+}
+.anvil-role-finding-status {
+  width: fit-content;
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.anvil-role-finding-urgent { color: #8f252b; background: #fce8ea; }
+.anvil-role-finding-needs_attention { color: #79500c; background: #fff1d7; }
+.anvil-role-finding-good { color: #115746; background: #e2f4ed; }
+.anvil-role-finding-notes { color: #405b62; white-space: pre-wrap; }
+@media (max-width: 600px) {
+  .anvil-role-dashboard-shell .anvil-component.anvil-button {
+    min-height: 44px !important;
+    margin-bottom: 0 !important;
+    padding: 0 !important;
+  }
+  .anvil-role-dashboard-shell .btn { width: 100%; }
+}

@@ -1,36 +1,26 @@
 from ._anvil_designer import AssignInspectionFormTemplate
 from anvil import *
 import anvil.server
-import anvil.users
 
 class AssignInspectionForm(AssignInspectionFormTemplate):
   def __init__(self, **properties):
     self.init_components(**properties)
 
-    # Check if user is admin
-    current_user = anvil.users.get_user()
-    is_admin = False
+    self.assign_button.enabled = False
 
-    if current_user:
-      try:
-        is_admin = current_user['role'] == 'admin'
-      except:
-        is_admin = False
-
-    if not current_user or not is_admin:
-      alert("Only admins can assign tasks")
-      open_form('LeadershipDashboard')
+  def form_show(self, **event_args):
+    if self.assign_button.enabled:
       return
-
-    # Load users dropdown
-    self.users_dropdown.items = anvil.server.call('get_all_users')
-
-    # Load facilities dropdown
-    facilities = anvil.server.call('get_all_facilities')
-    self.facility_dropdown.items = [(f['name'], f) for f in facilities]
-
-    # Set inspection types
-    self.inspection_type_dropdown.items = anvil.server.call('inspection_type_options')
+    self.load_status.text = 'Loading assignment options…'
+    try:
+      options = anvil.server.call('assignment_options')
+      self.users_dropdown.items = [('Select an inspector', None)] + options['users']
+      self.facility_dropdown.items = [('Select a facility', None)] + options['facilities']
+      self.inspection_type_dropdown.items = [('Select an inspection type', None)] + options['types']
+      self.assign_button.enabled = True
+      self.load_status.text = ''
+    except Exception as error:
+      self.load_status.text = str(error)
 
   @handle("assign_button", "click")
   def assign_button_click(self, **event_args):

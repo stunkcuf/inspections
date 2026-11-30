@@ -51,5 +51,9 @@ components:
   name: assign_button
   properties: {text: Assign inspection, role: inspection-primary}
   type: Button
-container: {type: ColumnPanel, properties: {role: inspection-shell}}
+- layout_properties: {grid_position: 'STATUS,LOADST'}
+  name: load_status
+  properties: {role: inspection-meta}
+  type: Label
+container: {type: ColumnPanel, properties: {role: inspection-shell}, event_bindings: {show: form_show}}
 is_package: true

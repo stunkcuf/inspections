@@ -11,7 +11,9 @@ unique_ids:
     LeadershipDashboard.RowTemplate2: '1769729973448864474031903.0476'
     StartInspectionForm: '1769727990759672256988087.4102'
   modules:
+    staff_enrollment_ui: 9f36503d37cc4b509fa8f447c8cef3af
     navigation: '1769793743055375880890374.144'
   scripts: {}
   server_modules:
+    staff_enrollment: bc937f48b2d84bc8acbfabed5775a28a
     populate_data: '1769726881981228276962558.52325'

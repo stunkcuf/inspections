@@ -2,7 +2,6 @@ from ._anvil_designer import StartInspectionFormTemplate
 from anvil import *
 import anvil.server
 import anvil.users
-from anvil.tables import app_tables
 import datetime
 
 
@@ -14,7 +13,7 @@ class StartInspectionForm(StartInspectionFormTemplate):
       return
 
     self.assignment = assignment
-    facilities = sorted(app_tables.facilities.search(), key=lambda row: (row['name'] or '').lower())
+    facilities = sorted(anvil.server.call('get_all_facilities'), key=lambda row: (row['name'] or '').lower())
     self.facility_dropdown.items = [('Select a facility', None)] + [(row['name'], row) for row in facilities]
     self.inspection_type_dropdown.items = [('Select an inspection type', None)] + anvil.server.call('inspection_type_options')
     self.facility_dropdown.selected_value = None

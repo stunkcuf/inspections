@@ -9,7 +9,6 @@ import datetime
 # These functions seed the database with facilities and inspection templates
 # ════════════════════════════════════════════════════════════════════════
 
-@anvil.server.callable
 def populate_facilities_corrected():
   """Populate facilities table with correct list - safe from duplicates"""
   facilities_data = [
@@ -62,7 +61,6 @@ def populate_facilities_corrected():
 
   return f"✅ {added_count} new facilities added, {updated_count} existing facilities updated!"
 
-@anvil.server.callable
 def update_facility_types():
   """Add facility types to existing facilities"""
   childcare_facilities = [
@@ -96,7 +94,6 @@ def update_facility_types():
 
   return f"✅ {updated_count} facility types updated!"
 
-@anvil.server.callable
 def clear_templates():
   """Clear all existing templates"""
   count = 0
@@ -105,7 +102,6 @@ def clear_templates():
     count += 1
   return f"✅ {count} templates cleared!"
 
-@anvil.server.callable
 def populate_weekly_comprehensive():
   """Populate comprehensive weekly templates"""
   weekly_items = {
@@ -155,7 +151,6 @@ def populate_weekly_comprehensive():
 
   return f"✅ {count} weekly templates added!"
 
-@anvil.server.callable
 def populate_monthly_comprehensive():
   """Populate comprehensive monthly templates"""
   monthly_items = {
@@ -245,7 +240,6 @@ def populate_monthly_comprehensive():
 
   return f"✅ {count} monthly templates added!"
 
-@anvil.server.callable
 def populate_seasonal_comprehensive():
   """Populate comprehensive seasonal templates"""
   seasonal_summer = {
@@ -424,9 +418,10 @@ def populate_seasonal_comprehensive():
 @anvil.server.callable
 def get_all_facilities():
   """Get all facilities"""
+  if not anvil.users.get_user():
+    raise PermissionError("Sign in to view facilities.")
   return list(app_tables.facilities.search())
 
-@anvil.server.callable
 def create_inspection(facility, inspection_type):
   """Create a new inspection"""
   inspection = app_tables.inspections.add_row(
@@ -438,7 +433,6 @@ def create_inspection(facility, inspection_type):
   )
   return inspection
 
-@anvil.server.callable
 def resolve_inspection_item(item, user, notes=""):
   """Mark an inspection item as resolved"""
   item['resolved'] = True
@@ -447,7 +441,6 @@ def resolve_inspection_item(item, user, notes=""):
   item['resolution_notes'] = notes
   return "Item marked as resolved"
 
-@anvil.server.callable
 def delete_inspection(inspection):
   """Delete an inspection and all its items"""
   for item in app_tables.inspection_items.search(inspection=inspection):
@@ -455,7 +448,6 @@ def delete_inspection(inspection):
   inspection.delete()
   return "Inspection deleted"
 
-@anvil.server.callable
 def is_user_admin(user):
   """Check if user is an admin"""
   if not user:
@@ -545,7 +537,6 @@ def get_all_assignments():
 
   return assignments
 
-@anvil.server.callable
 def mark_assignment_in_progress(assignment, inspection):
   """Mark an assignment as in progress"""
   assignment['status'] = 'in_progress'
@@ -558,7 +549,6 @@ def mark_assignment_in_progress(assignment, inspection):
   except:
     pass
 
-@anvil.server.callable
 def mark_assignment_completed(assignment):
   """Mark an assignment as completed"""
   assignment['status'] = 'completed'
@@ -618,7 +608,6 @@ def delete_incomplete_inspection(inspection):
 # Manage inspection photos
 # ════════════════════════════════════════════════════════════════════════
 
-@anvil.server.callable
 def get_inspection_photos(inspection):
   """Return list of all photos for a given inspection"""
   items = app_tables.inspection_items.search(inspection=inspection)

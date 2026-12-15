@@ -2,12 +2,16 @@ from ._anvil_designer import HomeFormTemplate
 from anvil import *
 import anvil.users
 import anvil.server
+from ..staff_enrollment_ui import enrollment_button
 
 class HomeForm(HomeFormTemplate):
   def __init__(self, **properties):
     self.init_components(**properties)
 
     self.user = anvil.users.get_user() or anvil.users.login_with_form()
+    access_button = enrollment_button(self.user)
+    if access_button is not None:
+      self.add_component(access_button)
     self.incomplete_data = []
     self.pending_assignments = []
     if not self.user:

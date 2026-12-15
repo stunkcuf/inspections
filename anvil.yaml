@@ -40,7 +40,7 @@ db_schema:
     server: full
     title: assigned_inspections
   facilities:
-    client: full
+    client: none
     columns:
     - admin_ui: {order: 0, width: 200}
       name: name
@@ -60,7 +60,7 @@ db_schema:
     server: full
     title: facilities
   inspection_items:
-    client: full
+    client: none
     columns:
     - admin_ui: {order: 2, width: 200}
       name: status
@@ -98,7 +98,7 @@ db_schema:
     server: full
     title: inspection_items
   inspection_templates:
-    client: full
+    client: none
     columns:
     - admin_ui: {order: 0, width: 200}
       name: inspection_type
@@ -115,7 +115,7 @@ db_schema:
     server: full
     title: inspection_templates
   inspections:
-    client: full
+    client: none
     columns:
     - admin_ui: {order: 1, width: 200}
       name: inspection_type
@@ -187,7 +187,7 @@ services:
 - client_config: {}
   server_config: {}
   source: /runtime/services/tables.yml
-- client_config: {allow_signup: true, confirm_email: false, enable_automatically: false, require_secure_passwords: true, use_email: true}
+- client_config: {allow_signup: false, confirm_email: false, enable_automatically: false, require_secure_passwords: true, use_email: true}
   server_config: {user_table: users}
   source: /runtime/services/anvil/users.yml
 startup: {module: HomeForm, type: form}
